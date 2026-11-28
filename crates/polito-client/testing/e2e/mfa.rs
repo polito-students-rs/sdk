@@ -74,7 +74,11 @@ pub async fn status_details_follow_spec(setup: Setup) -> Result<()> {
         data.details.is_some() == expected,
         "status {:?} {} details: the spec has them only for active and locked",
         data.status,
-        if data.details.is_some() { "with" } else { "without" },
+        if data.details.is_some() {
+            "with"
+        } else {
+            "without"
+        },
     );
     Ok(())
 }
@@ -112,5 +116,3 @@ pub async fn pending_challenge_is_readable(setup: Setup) -> Result<()> {
     );
     Ok(())
 }
-
-

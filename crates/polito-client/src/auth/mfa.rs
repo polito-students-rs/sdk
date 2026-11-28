@@ -7,22 +7,24 @@
 
 use std::fmt;
 
-use k256::{
-    ecdsa::{Signature, SigningKey, VerifyingKey, signature::Signer}, elliptic_curve::Generate
-};
 use chrono::{DateTime, Utc};
 use data_encoding::{BASE32, BASE64};
+use k256::{
+    ecdsa::{Signature, SigningKey, VerifyingKey, signature::Signer},
+    elliptic_curve::Generate,
+};
 use zeroize::Zeroizing;
 
-use crate::auth::Auth;
 use crate::PolitoClient;
+use crate::auth::Auth;
 use crate::error::{ApiError, Result};
 
-use polito_api::models::mfa_status_response::Status;
-use polito_api::models::{EnrolMfaRequest, MfaChallenge, MfaStatusResponse, MfaStatusResponseDetails};
-use polito_api::models::{MfaFetchChallenge200Response, ValidateMfaRequest};
 use polito_api::apis::{self, auth_api::MfaFetchChallengeError};
-
+use polito_api::models::mfa_status_response::Status;
+use polito_api::models::{
+    EnrolMfaRequest, MfaChallenge, MfaStatusResponse, MfaStatusResponseDetails,
+};
+use polito_api::models::{MfaFetchChallenge200Response, ValidateMfaRequest};
 
 /// Login request waiting for approval, from [`Mfa::pending_challenge`].
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -43,10 +45,18 @@ impl Challenge {
         }
     }
 
-    pub fn serial(&self) -> &str { &self.serial }
-    pub fn requested_at(&self) -> DateTime<Utc> { self.requested_at }
-    pub fn expires_at(&self) -> DateTime<Utc> { self.expires_at }
-    pub fn is_expired(&self, now: DateTime<Utc>) -> bool { now >= self.expires_at }
+    pub fn serial(&self) -> &str {
+        &self.serial
+    }
+    pub fn requested_at(&self) -> DateTime<Utc> {
+        self.requested_at
+    }
+    pub fn expires_at(&self) -> DateTime<Utc> {
+        self.expires_at
+    }
+    pub fn is_expired(&self, now: DateTime<Utc>) -> bool {
+        now >= self.expires_at
+    }
 }
 
 /// Authenticator enrolled for the user, carried by [`MfaStatus::Active`] and
@@ -72,11 +82,19 @@ impl MfaDetails {
         })
     }
 
-    pub fn last_auth(&self) -> DateTime<Utc> { self.last_auth }
-    pub fn auth_count(&self) -> u32 { self.auth_count }
-    pub fn serial(&self) -> Option<&str> { self.serial.as_deref() }
+    pub fn last_auth(&self) -> DateTime<Utc> {
+        self.last_auth
+    }
+    pub fn auth_count(&self) -> u32 {
+        self.auth_count
+    }
+    pub fn serial(&self) -> Option<&str> {
+        self.serial.as_deref()
+    }
     /// Description chosen at enrolment.
-    pub fn description(&self) -> Option<&str> { self.description.as_deref() }
+    pub fn description(&self) -> Option<&str> {
+        self.description.as_deref()
+    }
 }
 
 /// MFA state of the current user.
@@ -96,7 +114,9 @@ impl MfaStatus {
     pub(crate) fn from_model(model: MfaStatusResponse) -> Result<Self> {
         let details = |status: &str| match model.details {
             Some(details) => MfaDetails::from_model(*details),
-            None => Err(ApiError::Malformed(format!("MFA status {status} without details"))),
+            None => Err(ApiError::Malformed(format!(
+                "MFA status {status} without details"
+            ))),
         };
         Ok(match model.status {
             Status::Active => Self::Active(details("active")?),
@@ -129,18 +149,17 @@ impl MfaKey {
     /// Restores a key saved with [`MfaKey::to_parts`]. Any problem with
     /// `secret_b64` gives [`ApiError::InvalidMfaKey`], without details.
     pub fn from_parts(serial: String, secret_b64: &str) -> Result<Self> {
-        let secret = Zeroizing::new(BASE64
-            .decode(secret_b64.as_bytes())
-            .map_err(|_| ApiError::InvalidMfaKey)?
+        let secret = Zeroizing::new(
+            BASE64
+                .decode(secret_b64.as_bytes())
+                .map_err(|_| ApiError::InvalidMfaKey)?,
         );
         if secret.len() != 32 {
             return Err(ApiError::InvalidMfaKey);
         };
         Ok(MfaKey {
             serial,
-            signing_key:
-                SigningKey::from_slice(&secret)
-                .map_err(|_| ApiError::InvalidMfaKey)?
+            signing_key: SigningKey::from_slice(&secret).map_err(|_| ApiError::InvalidMfaKey)?,
         })
     }
     /// Exports `(serial, private key in base64)`, to restore the key later
@@ -166,26 +185,26 @@ impl MfaKey {
     }
 }
 
-
 /// MFA operations, obtained from [`Auth::mfa`].
 pub struct Mfa<'a> {
     client: &'a PolitoClient,
 }
 
 impl Mfa<'_> {
-
     /// Registers this device as an authenticator of the user.
     pub async fn enrol(&self, description: &str) -> Result<MfaKey> {
         let signing_key = SigningKey::generate();
-        let verifying_key = signing_key
-            .verifying_key();
+        let verifying_key = signing_key.verifying_key();
         let pubkey = spki_b64(verifying_key);
         let response = self
             .client
             .auth_api
             .mfa_enrol_mfa(EnrolMfaRequest::new(description.to_owned(), pubkey))
             .await?;
-        Ok(MfaKey { serial: response.data.serial, signing_key })
+        Ok(MfaKey {
+            serial: response.data.serial,
+            signing_key,
+        })
     }
     /// Login request waiting for approval, if any.
     pub async fn pending_challenge(&self) -> Result<Option<Challenge>> {
@@ -209,11 +228,7 @@ impl Mfa<'_> {
 
     /// Current MFA state of the user.
     pub async fn status(&self) -> Result<MfaStatus> {
-        let response = self
-            .client
-            .auth_api
-            .mfa_get_mfa_status()
-            .await?;
+        let response = self.client.auth_api.mfa_get_mfa_status().await?;
         MfaStatus::from_model(*response.data)
     }
 
@@ -228,7 +243,10 @@ impl Mfa<'_> {
 }
 
 fn pending_from(
-    response: std::result::Result<MfaFetchChallenge200Response, apis::Error<MfaFetchChallengeError>>,
+    response: std::result::Result<
+        MfaFetchChallenge200Response,
+        apis::Error<MfaFetchChallengeError>,
+    >,
 ) -> Result<Option<Challenge>> {
     match response.map_err(ApiError::from) {
         Ok(response) => Ok(response.data.map(|model| Challenge::from_model(*model))),
@@ -237,12 +255,17 @@ fn pending_from(
     }
 }
 
-fn validate_request(challenge: &Challenge, key: &MfaKey, decline: bool) -> Result<ValidateMfaRequest> {
+fn validate_request(
+    challenge: &Challenge,
+    key: &MfaKey,
+    decline: bool,
+) -> Result<ValidateMfaRequest> {
     if challenge.serial != key.serial {
         return Err(ApiError::MfaDifferentSerial);
     }
     let signature = key.sign(&challenge.nonce, decline)?;
-    let mut request = ValidateMfaRequest::new(key.serial.clone(), challenge.nonce.clone(), signature);
+    let mut request =
+        ValidateMfaRequest::new(key.serial.clone(), challenge.nonce.clone(), signature);
     request.decline = Some(decline);
     Ok(request)
 }
@@ -250,8 +273,8 @@ fn validate_request(challenge: &Challenge, key: &MfaKey, decline: bool) -> Resul
 fn spki_b64(key: &VerifyingKey) -> String {
     let point = key.to_sec1_point(true).to_bytes();
     let spki_prefix: [u8; 23] = [
-        0x30, 0x36, 0x30, 0x10, 0x06, 0x07, 0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x02, 0x01,
-        0x06, 0x05, 0x2B, 0x81, 0x04, 0x00, 0x0A, 0x03, 0x22, 0x00,
+        0x30, 0x36, 0x30, 0x10, 0x06, 0x07, 0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x02, 0x01, 0x06, 0x05,
+        0x2B, 0x81, 0x04, 0x00, 0x0A, 0x03, 0x22, 0x00,
     ];
     let mut der = Vec::with_capacity(spki_prefix.len() + 33);
     der.extend_from_slice(&spki_prefix);
@@ -261,7 +284,9 @@ fn spki_b64(key: &VerifyingKey) -> String {
 
 impl<'a> Auth<'a> {
     pub fn mfa(&self) -> Mfa<'a> {
-        Mfa { client: self.client }
+        Mfa {
+            client: self.client,
+        }
     }
 }
 
@@ -298,7 +323,8 @@ mod tests {
     }
 
     fn details_model(auth_count: i32) -> MfaStatusResponseDetails {
-        let mut details = MfaStatusResponseDetails::new(at("2026-11-25T10:00:00+01:00"), auth_count);
+        let mut details =
+            MfaStatusResponseDetails::new(at("2026-11-25T10:00:00+01:00"), auth_count);
         details.serial = Some("SERIAL".to_owned());
         details.description = Some("laptop".to_owned());
         details
@@ -356,7 +382,10 @@ mod tests {
 
     #[test]
     fn other_challenge_errors_are_kept() {
-        assert!(matches!(pending_from(Err(http_error(401))), Err(ApiError::Unauthorized)));
+        assert!(matches!(
+            pending_from(Err(http_error(401))),
+            Err(ApiError::Unauthorized)
+        ));
         assert!(matches!(
             pending_from(Err(http_error(500))),
             Err(ApiError::Server { status: 500, .. })
@@ -443,7 +472,10 @@ mod tests {
             assert_eq!(request.serial, "SERIAL");
             assert_eq!(request.nonce, "NONCE");
             assert_eq!(request.decline, Some(decline));
-            assert!(verifies(&key, message, &request.signature), "decline = {decline}");
+            assert!(
+                verifies(&key, message, &request.signature),
+                "decline = {decline}"
+            );
         }
     }
 
@@ -482,7 +514,10 @@ mod tests {
 
         let restored = MfaKey::from_parts(serial, &secret_b64).unwrap();
         assert_eq!(restored.serial(), key.serial());
-        assert_eq!(restored.signing_key.verifying_key(), key.signing_key.verifying_key());
+        assert_eq!(
+            restored.signing_key.verifying_key(),
+            key.signing_key.verifying_key()
+        );
     }
 
     #[test]
@@ -497,7 +532,10 @@ mod tests {
 
     #[test]
     fn rejects_invalid_base64() {
-        assert!(matches!(restore("not base64!"), Err(ApiError::InvalidMfaKey)));
+        assert!(matches!(
+            restore("not base64!"),
+            Err(ApiError::InvalidMfaKey)
+        ));
     }
 
     #[test]

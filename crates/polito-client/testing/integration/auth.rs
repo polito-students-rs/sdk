@@ -1,5 +1,5 @@
-use polito_client::{ApiError, Device};
 use polito_client::auth::Credentials;
+use polito_client::{ApiError, Device};
 
 use crate::config;
 
@@ -166,8 +166,12 @@ pub async fn login_without_device_info_is_rejected() {
     let base = r#""username":"s123456","password":"password","loginType":"basic","preferences":{}"#;
     let bodies = [
         format!("{{{base}}}"),
-        format!(r#"{{{base},"device":{{"platform":"linux","model":"m","toothPicCompatible":false}}}}"#),
-        format!(r#"{{{base},"device":{{"platform":"linux","version":"1","toothPicCompatible":false}}}}"#),
+        format!(
+            r#"{{{base},"device":{{"platform":"linux","model":"m","toothPicCompatible":false}}}}"#
+        ),
+        format!(
+            r#"{{{base},"device":{{"platform":"linux","version":"1","toothPicCompatible":false}}}}"#
+        ),
     ];
 
     for body in bodies {
@@ -190,7 +194,10 @@ pub async fn sso_redirect_login() {
     let redirect = format!("polito://students/login?uid={}&key=mock-key", sso.uid());
 
     let credentials = sso.credentials(&redirect).expect("redirect");
-    sdk.auth().login(credentials).await.expect("sso login failed");
+    sdk.auth()
+        .login(credentials)
+        .await
+        .expect("sso login failed");
 
     assert!(sdk.is_authenticated());
 }

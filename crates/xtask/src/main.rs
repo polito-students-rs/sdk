@@ -2,8 +2,8 @@ pub mod cli;
 pub mod overlay;
 pub mod sync_version;
 
-use cli::Cli;
 use anyhow::Result;
+use cli::Cli;
 
 fn main() -> Result<()> {
     Cli::process()

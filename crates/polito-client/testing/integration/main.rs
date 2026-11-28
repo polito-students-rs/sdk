@@ -80,7 +80,10 @@ fn tests() -> Vec<Trial> {
             "auth::random_login_payloads_deserialize",
             auth::random_login_payloads_deserialize,
         ),
-        async_test("mfa::status_maps_spec_example", mfa::status_maps_spec_example),
+        async_test(
+            "mfa::status_maps_spec_example",
+            mfa::status_maps_spec_example,
+        ),
         async_test(
             "mfa::pending_challenge_maps_spec_example",
             mfa::pending_challenge_maps_spec_example,
@@ -99,10 +102,22 @@ fn tests() -> Vec<Trial> {
             mfa::random_payloads_are_handled,
         ),
         async_test("auth::sso_redirect_logs_in", auth::sso_redirect_login),
-        async_test("service_link::links_are_browser_urls", service_link::links_are_browser_urls),
-        async_test("service_link::live_class_id_is_encoded", service_link::live_class_id_is_encoded),
-        async_test("service_link::links_require_login", service_link::links_require_login),
-        async_test("service_link::random_payloads_deserialize", service_link::random_payloads_deserialize),
+        async_test(
+            "service_link::links_are_browser_urls",
+            service_link::links_are_browser_urls,
+        ),
+        async_test(
+            "service_link::live_class_id_is_encoded",
+            service_link::live_class_id_is_encoded,
+        ),
+        async_test(
+            "service_link::links_require_login",
+            service_link::links_require_login,
+        ),
+        async_test(
+            "service_link::random_payloads_deserialize",
+            service_link::random_payloads_deserialize,
+        ),
     ]
 }
 

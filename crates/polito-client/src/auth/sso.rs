@@ -39,9 +39,7 @@ impl SsoLogin {
         let mut url = Url::parse_with_params(START_URL, [("platform", platform), ("uid", &uid)])
             .map_err(|_| ApiError::InvalidBasePath(START_URL.to_owned()))?;
         if force_mfa {
-            url
-                .query_pairs_mut()
-                .append_key_only("mfa");
+            url.query_pairs_mut().append_key_only("mfa");
         }
         Ok(Self { uid, url })
     }
@@ -65,7 +63,8 @@ impl SsoLogin {
         let invalid = || ApiError::InvalidSsoRedirect;
 
         let url = Url::parse(redirect.trim()).map_err(|_| invalid())?;
-        if url.scheme() != "polito" || url.host_str() != Some("students") || url.path() != "/login" {
+        if url.scheme() != "polito" || url.host_str() != Some("students") || url.path() != "/login"
+        {
             return Err(invalid());
         }
 
@@ -81,9 +80,7 @@ impl SsoLogin {
         if uid.is_some_and(|uid| uid != self.uid) {
             return Err(invalid());
         }
-        let key = key
-            .filter(|key| !key.is_empty())
-            .ok_or_else(invalid)?;
+        let key = key.filter(|key| !key.is_empty()).ok_or_else(invalid)?;
         Ok(Credentials::sso(self.uid.clone(), key.into_owned()))
     }
 }

@@ -29,6 +29,8 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
         if: steps.diff.outputs.changed == 'true'
+        with:
+          components: rustfmt
       - uses: actions/setup-node@v4
         if: steps.diff.outputs.changed == 'true'
         with:

@@ -17,7 +17,7 @@ pub enum Error<T> {
     ResponseError(ResponseContent<T>),
 }
 
-impl <T> fmt::Display for Error<T> {
+impl<T> fmt::Display for Error<T> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let (module, e) = match self {
             Error::Reqwest(e) => ("reqwest", e.to_string()),
@@ -30,7 +30,7 @@ impl <T> fmt::Display for Error<T> {
     }
 }
 
-impl <T: fmt::Debug> error::Error for Error<T> {
+impl<T: fmt::Debug> error::Error for Error<T> {
     fn source(&self) -> Option<&(dyn error::Error + 'static)> {
         Some(match self {
             Error::Reqwest(e) => e,
@@ -42,7 +42,7 @@ impl <T: fmt::Debug> error::Error for Error<T> {
     }
 }
 
-impl <T> From<reqwest::Error> for Error<T> {
+impl<T> From<reqwest::Error> for Error<T> {
     fn from(e: reqwest::Error) -> Self {
         Error::Reqwest(e)
     }
@@ -54,13 +54,13 @@ impl<T> From<reqwest_middleware::Error> for Error<T> {
     }
 }
 
-impl <T> From<serde_json::Error> for Error<T> {
+impl<T> From<serde_json::Error> for Error<T> {
     fn from(e: serde_json::Error) -> Self {
         Error::Serde(e)
     }
 }
 
-impl <T> From<std::io::Error> for Error<T> {
+impl<T> From<std::io::Error> for Error<T> {
     fn from(e: std::io::Error) -> Self {
         Error::Io(e)
     }
@@ -87,8 +87,10 @@ pub fn parse_deep_object(prefix: &str, value: &serde_json::Value) -> Vec<(String
                             value,
                         ));
                     }
-                },
-                serde_json::Value::String(s) => params.push((format!("{}[{}]", prefix, key), s.clone())),
+                }
+                serde_json::Value::String(s) => {
+                    params.push((format!("{}[{}]", prefix, key), s.clone()))
+                }
                 _ => params.push((format!("{}[{}]", prefix, key), value.to_string())),
             }
         }
@@ -105,7 +107,7 @@ pub fn parse_deep_object(prefix: &str, value: &serde_json::Value) -> Vec<(String
 enum ContentType {
     Json,
     Text,
-    Unsupported(String)
+    Unsupported(String),
 }
 
 impl From<&str> for ContentType {
@@ -182,14 +184,20 @@ pub struct ApiClient {
 impl ApiClient {
     pub fn new(configuration: Arc<configuration::Configuration>) -> Self {
         Self {
-            announcements_api: Box::new(announcements_api::AnnouncementsApiClient::new(configuration.clone())),
+            announcements_api: Box::new(announcements_api::AnnouncementsApiClient::new(
+                configuration.clone(),
+            )),
             auth_api: Box::new(auth_api::AuthApiClient::new(configuration.clone())),
             bookings_api: Box::new(bookings_api::BookingsApiClient::new(configuration.clone())),
             courses_api: Box::new(courses_api::CoursesApiClient::new(configuration.clone())),
             esc_api: Box::new(esc_api::EscApiClient::new(configuration.clone())),
-            event_admissions_api: Box::new(event_admissions_api::EventAdmissionsApiClient::new(configuration.clone())),
+            event_admissions_api: Box::new(event_admissions_api::EventAdmissionsApiClient::new(
+                configuration.clone(),
+            )),
             exams_api: Box::new(exams_api::ExamsApiClient::new(configuration.clone())),
-            job_offers_api: Box::new(job_offers_api::JobOffersApiClient::new(configuration.clone())),
+            job_offers_api: Box::new(job_offers_api::JobOffersApiClient::new(
+                configuration.clone(),
+            )),
             lectures_api: Box::new(lectures_api::LecturesApiClient::new(configuration.clone())),
             news_api: Box::new(news_api::NewsApiClient::new(configuration.clone())),
             offering_api: Box::new(offering_api::OfferingApiClient::new(configuration.clone())),
@@ -348,4 +356,3 @@ impl Api for MockApiClient {
         &self.tickets_api_mock
     }
 }
-

@@ -8,6 +8,7 @@ codegen:
     cargo xtask apply-overlays
     npm install
     npm exec --no -- openapi-generator-cli batch --fail-fast "target/codegen/*.yml"
+    cargo fmt -p polito-api
 
 check:
     cargo clippy --all-targets -- -D warnings

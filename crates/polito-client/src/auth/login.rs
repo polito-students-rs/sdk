@@ -1,13 +1,8 @@
 use std::fmt;
 
 use polito_api::models::{
-    LoginCredentialsBasic,
-    LoginCredentialsSso,
-    LoginRequest,
-    SwitchCareerRequest,
-    UpdatePreferencesRequest,
-    login_credentials_basic,
-    login_credentials_sso,
+    LoginCredentialsBasic, LoginCredentialsSso, LoginRequest, SwitchCareerRequest,
+    UpdatePreferencesRequest, login_credentials_basic, login_credentials_sso,
 };
 
 use super::Auth;

@@ -35,17 +35,26 @@ impl MockServer {
 
         let ip = std::env::var("MOCK_HOST").unwrap_or_else(|_| "127.0.0.1".to_owned());
         let port = match std::env::var("MOCK_PORT") {
-            Ok(p) => p.parse::<u16>().with_context(|| format!("invalid MOCK_PORT {p:?}"))?,
+            Ok(p) => p
+                .parse::<u16>()
+                .with_context(|| format!("invalid MOCK_PORT {p:?}"))?,
             Err(_) => 4010,
         };
         // a server bound to every interface is reached through loopback
-        let host = if ip == "0.0.0.0" { "127.0.0.1" } else { ip.as_str() };
+        let host = if ip == "0.0.0.0" {
+            "127.0.0.1"
+        } else {
+            ip.as_str()
+        };
         let base_url = format!("http://{host}:{port}");
         let addr = resolve(host, port)?;
 
         if is_listening(&addr) {
             eprintln!("mock: reusing server already running at {base_url}");
-            return Ok(Self { base_url, child: None });
+            return Ok(Self {
+                base_url,
+                child: None,
+            });
         }
 
         let prism = root.join("node_modules/@stoplight/prism-cli/dist/index.js");
@@ -65,10 +74,21 @@ impl MockServer {
             .with_context(|| format!("cannot create {}", log_path.display()))?;
         let log_err = log.try_clone().context("cannot clone Prism log handle")?;
 
-        eprintln!("mock: starting Prism at {base_url} (log: {})", log_path.display());
+        eprintln!(
+            "mock: starting Prism at {base_url} (log: {})",
+            log_path.display()
+        );
         let child = Command::new("node")
             .arg(&prism)
-            .args(["mock", "--errors", "-h", &ip, "-p", &port.to_string(), SPEC_PATH])
+            .args([
+                "mock",
+                "--errors",
+                "-h",
+                &ip,
+                "-p",
+                &port.to_string(),
+                SPEC_PATH,
+            ])
             .current_dir(&root)
             .stdin(Stdio::null())
             .stdout(log)
@@ -77,7 +97,10 @@ impl MockServer {
             .context("cannot start Prism (is `node` on PATH?)")?;
 
         // from here on the guard kills Prism even if startup fails
-        let mut server = Self { base_url, child: Some(child) };
+        let mut server = Self {
+            base_url,
+            child: Some(child),
+        };
         server.wait_until_ready(&addr, &log_path)?;
         Ok(server)
     }

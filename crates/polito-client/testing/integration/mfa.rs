@@ -76,7 +76,11 @@ pub async fn enrol_then_approve_and_decline() {
 pub async fn restored_key_answers_only_its_challenges() {
     let sdk = logged_in(config::sdk()).await;
     let mfa = sdk.auth().mfa();
-    let (serial, secret) = mfa.enrol("sdk integration test").await.expect("enrol").to_parts();
+    let (serial, secret) = mfa
+        .enrol("sdk integration test")
+        .await
+        .expect("enrol")
+        .to_parts();
     let challenge = mfa
         .pending_challenge()
         .await
@@ -116,7 +120,11 @@ pub async fn mfa_requires_login() {
 pub async fn random_payloads_are_handled() {
     let sdk = logged_in(config::sdk_with_prefer("dynamic=true")).await;
     let mfa = sdk.auth().mfa();
-    let (_, secret) = mfa.enrol("sdk integration test").await.expect("enrol").to_parts();
+    let (_, secret) = mfa
+        .enrol("sdk integration test")
+        .await
+        .expect("enrol")
+        .to_parts();
 
     for _ in 0..10 {
         match mfa.status().await {
