@@ -1,9 +1,11 @@
 use std::sync::Arc;
 
+use polito_api::apis::announcements_api::{AnnouncementsApi, AnnouncementsApiClient};
 use polito_api::apis::auth_api::{AuthApi, AuthApiClient};
 use polito_api::apis::configuration::Configuration;
 use polito_api::models::{Client as AppInfo, Device, update_preferences_request::Language};
 
+use crate::announcements::Announcements;
 use crate::auth::Auth;
 use crate::error::{ApiError, Result};
 use crate::middleware::AuthMiddleware;
@@ -23,6 +25,7 @@ const DEFAULT_USER_AGENT: &str = concat!("polito-client/", env!("CARGO_PKG_VERSI
 pub struct PolitoClient {
     pub(crate) session: SessionStore,
     pub(crate) auth_api: Arc<dyn AuthApi>,
+    pub(crate) announcements_api: Arc<dyn AnnouncementsApi>,
     pub(crate) app: Option<AppInfo>,
     pub(crate) device: Device,
     pub(crate) language: Option<Language>,
@@ -35,6 +38,10 @@ impl PolitoClient {
 
     pub fn auth(&self) -> Auth<'_> {
         Auth::new(self)
+    }
+
+    pub fn announcements(&self) -> Announcements<'_> {
+        Announcements::new(self)
     }
 
     /// Current session, if logged in.
@@ -126,7 +133,8 @@ impl PolitoClientBuilder {
 
         Ok(PolitoClient {
             session,
-            auth_api: Arc::new(AuthApiClient::new(configuration)),
+            auth_api: Arc::new(AuthApiClient::new(Arc::clone(&configuration))),
+            announcements_api: Arc::new(AnnouncementsApiClient::new(configuration)),
             app: self.app,
             device: self.device.unwrap_or_else(default_device),
             language: self.language,

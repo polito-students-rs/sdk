@@ -38,6 +38,38 @@ fn tests() -> Vec<Trial> {
             "announcements::random_payloads_deserialize",
             announcements::random_payloads_deserialize,
         ),
+        async_test(
+            "announcements::sdk_list_maps_spec_examples",
+            announcements::sdk_list_maps_spec_examples,
+        ),
+        async_test(
+            "announcements::sdk_list_new_is_accepted",
+            announcements::sdk_list_new_is_accepted,
+        ),
+        async_test(
+            "announcements::sdk_mark_as_read",
+            announcements::sdk_mark_as_read,
+        ),
+        async_test(
+            "announcements::sdk_mark_as_read_id_is_encoded",
+            announcements::sdk_mark_as_read_id_is_encoded,
+        ),
+        async_test(
+            "announcements::sdk_requires_login",
+            announcements::sdk_requires_login,
+        ),
+        async_test(
+            "announcements::sdk_bad_request_is_rejected",
+            announcements::sdk_bad_request_is_rejected,
+        ),
+        async_test(
+            "announcements::sdk_server_error_is_reported",
+            announcements::sdk_server_error_is_reported,
+        ),
+        async_test(
+            "announcements::sdk_random_payloads_deserialize",
+            announcements::sdk_random_payloads_deserialize,
+        ),
         async_test("auth::login_stores_session", auth::login_stores_session),
         async_test(
             "auth::login_again_while_logged_in",

@@ -15,6 +15,7 @@
 //! To add a test, write an `async fn(Setup) -> anyhow::Result<()>` in a
 //! module and register it in `tests()`.
 
+mod announcements;
 mod auth;
 mod helpers;
 mod mfa;
@@ -53,6 +54,16 @@ fn tests(run: &Option<(Handle, Setup)>) -> Vec<Trial> {
         async_test(
             "service_link::live_class_link",
             service_link::live_class_link,
+            run,
+        ),
+        async_test(
+            "announcements::list_is_readable",
+            announcements::list_is_readable,
+            run,
+        ),
+        async_test(
+            "announcements::list_new_is_readable",
+            announcements::list_new_is_readable,
             run,
         ),
         async_test("mfa::status_is_readable", mfa::status_is_readable, run),

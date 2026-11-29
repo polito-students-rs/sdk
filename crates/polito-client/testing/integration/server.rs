@@ -110,11 +110,71 @@ impl MockServer {
 impl Drop for MockServer {
     fn drop(&mut self) {
         if let Some(mut child) = self.child.take() {
+            kill_tree(&child);
             let _ = child.kill();
             let _ = child.wait();
         }
     }
 }
+
+// `node` on PATH may be a launcher (e.g. nvm on Windows, or a wrapper script
+// without `exec`) that starts the real `node` as its own child: killing the
+// launcher alone leaves Prism listening on the port, reused by the next run
+// with a possibly stale spec. `kill_tree` stops the launcher and all its
+// descendants while the launcher is still alive. Failures are ignored:
+// `child.kill()` still stops at least the launcher.
+
+#[cfg(windows)]
+fn kill_tree(child: &Child) {
+    let _ = Command::new("taskkill")
+        .args(["/PID", &child.id().to_string(), "/T", "/F"])
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status();
+}
+
+/// Walks the tree with `pgrep -P` instead of starting Prism in its own
+/// process group and killing the group. Ctrl+C reaches the whole foreground
+/// group and kills the runner without running `Drop`, so in a group of its
+/// own Prism would survive it.
+#[cfg(unix)]
+fn kill_tree(child: &Child) {
+    let mut tree = descendants(child.id());
+    tree.push(child.id());
+    let _ = Command::new("kill")
+        .arg("-KILL")
+        .args(tree.iter().map(u32::to_string))
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status();
+}
+
+/// Descendants of `pid`, deepest first. Empty if `pgrep` is missing.
+#[cfg(unix)]
+fn descendants(pid: u32) -> Vec<u32> {
+    let Ok(output) = Command::new("pgrep")
+        .args(["-P", &pid.to_string()])
+        .stdin(Stdio::null())
+        .stderr(Stdio::null())
+        .output()
+    else {
+        return Vec::new();
+    };
+    String::from_utf8_lossy(&output.stdout)
+        .split_whitespace()
+        .filter_map(|child| child.parse().ok())
+        .flat_map(|child| {
+            let mut tree = descendants(child);
+            tree.push(child);
+            tree
+        })
+        .collect()
+}
+
+#[cfg(not(any(windows, unix)))]
+fn kill_tree(_child: &Child) {}
 
 fn resolve(host: &str, port: u16) -> Result<SocketAddr> {
     (host, port)
