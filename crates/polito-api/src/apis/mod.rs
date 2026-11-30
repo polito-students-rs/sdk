@@ -126,6 +126,7 @@ pub mod announcements_api;
 pub mod auth_api;
 pub mod bookings_api;
 pub mod courses_api;
+pub mod emergencies_api;
 pub mod esc_api;
 pub mod event_admissions_api;
 pub mod exams_api;
@@ -148,6 +149,7 @@ pub trait Api {
     fn auth_api(&self) -> &dyn auth_api::AuthApi;
     fn bookings_api(&self) -> &dyn bookings_api::BookingsApi;
     fn courses_api(&self) -> &dyn courses_api::CoursesApi;
+    fn emergencies_api(&self) -> &dyn emergencies_api::EmergenciesApi;
     fn esc_api(&self) -> &dyn esc_api::EscApi;
     fn event_admissions_api(&self) -> &dyn event_admissions_api::EventAdmissionsApi;
     fn exams_api(&self) -> &dyn exams_api::ExamsApi;
@@ -167,6 +169,7 @@ pub struct ApiClient {
     auth_api: Box<dyn auth_api::AuthApi>,
     bookings_api: Box<dyn bookings_api::BookingsApi>,
     courses_api: Box<dyn courses_api::CoursesApi>,
+    emergencies_api: Box<dyn emergencies_api::EmergenciesApi>,
     esc_api: Box<dyn esc_api::EscApi>,
     event_admissions_api: Box<dyn event_admissions_api::EventAdmissionsApi>,
     exams_api: Box<dyn exams_api::ExamsApi>,
@@ -190,6 +193,9 @@ impl ApiClient {
             auth_api: Box::new(auth_api::AuthApiClient::new(configuration.clone())),
             bookings_api: Box::new(bookings_api::BookingsApiClient::new(configuration.clone())),
             courses_api: Box::new(courses_api::CoursesApiClient::new(configuration.clone())),
+            emergencies_api: Box::new(emergencies_api::EmergenciesApiClient::new(
+                configuration.clone(),
+            )),
             esc_api: Box::new(esc_api::EscApiClient::new(configuration.clone())),
             event_admissions_api: Box::new(event_admissions_api::EventAdmissionsApiClient::new(
                 configuration.clone(),
@@ -222,6 +228,9 @@ impl Api for ApiClient {
     }
     fn courses_api(&self) -> &dyn courses_api::CoursesApi {
         self.courses_api.as_ref()
+    }
+    fn emergencies_api(&self) -> &dyn emergencies_api::EmergenciesApi {
+        self.emergencies_api.as_ref()
     }
     fn esc_api(&self) -> &dyn esc_api::EscApi {
         self.esc_api.as_ref()
@@ -267,6 +276,7 @@ pub struct MockApiClient {
     pub auth_api_mock: auth_api::MockAuthApi,
     pub bookings_api_mock: bookings_api::MockBookingsApi,
     pub courses_api_mock: courses_api::MockCoursesApi,
+    pub emergencies_api_mock: emergencies_api::MockEmergenciesApi,
     pub esc_api_mock: esc_api::MockEscApi,
     pub event_admissions_api_mock: event_admissions_api::MockEventAdmissionsApi,
     pub exams_api_mock: exams_api::MockExamsApi,
@@ -289,6 +299,7 @@ impl MockApiClient {
             auth_api_mock: auth_api::MockAuthApi::new(),
             bookings_api_mock: bookings_api::MockBookingsApi::new(),
             courses_api_mock: courses_api::MockCoursesApi::new(),
+            emergencies_api_mock: emergencies_api::MockEmergenciesApi::new(),
             esc_api_mock: esc_api::MockEscApi::new(),
             event_admissions_api_mock: event_admissions_api::MockEventAdmissionsApi::new(),
             exams_api_mock: exams_api::MockExamsApi::new(),
@@ -318,6 +329,9 @@ impl Api for MockApiClient {
     }
     fn courses_api(&self) -> &dyn courses_api::CoursesApi {
         &self.courses_api_mock
+    }
+    fn emergencies_api(&self) -> &dyn emergencies_api::EmergenciesApi {
+        &self.emergencies_api_mock
     }
     fn esc_api(&self) -> &dyn esc_api::EscApi {
         &self.esc_api_mock
