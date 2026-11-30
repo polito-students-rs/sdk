@@ -63,6 +63,7 @@ Class | Method | HTTP request | Description
 *CoursesApi* | [**courses_update_course_preferences**](docs/CoursesApi.md#courses_update_course_preferences) | **PATCH** /courses/{courseId}/preferences | Update course preferences | Aggiorna preferenze del corso
 *CoursesApi* | [**courses_upload_course_assignment**](docs/CoursesApi.md#courses_upload_course_assignment) | **POST** /courses/{courseId}/assignments | Upload assignment | Carica elaborato
 *CoursesApi* | [**courses_v2_get_courses**](docs/CoursesApi.md#courses_v2_get_courses) | **GET** /v2/courses | List courses | Elenca corsi
+*EmergenciesApi* | [**emergencies_get_emergencies**](docs/EmergenciesApi.md#emergencies_get_emergencies) | **GET** /emergencies | Show emergency procedures and contacts | Mostra procedure e contatti di emergenza
 *EscApi* | [**esc_esc_delete**](docs/EscApi.md#esc_esc_delete) | **DELETE** /esc | Delete all Student data on the ESC-Router (and all student's cards) | Cancella tutti i dati dello studente sul Router ESC (e tutte le carte dello studente)
 *EscApi* | [**esc_esc_get**](docs/EscApi.md#esc_esc_get) | **GET** /esc | retrieve european student card | recupera la european student card
 *EscApi* | [**esc_esc_request**](docs/EscApi.md#esc_esc_request) | **POST** /esc/create | request european student card | richiedi la european student card
@@ -196,6 +197,14 @@ Class | Method | HTTP request | Description
  - [DepartmentsGetDepartments200Response](docs/DepartmentsGetDepartments200Response.md)
  - [Device](docs/Device.md)
  - [EmailBadge](docs/EmailBadge.md)
+ - [EmergenciesGetEmergencies200Response](docs/EmergenciesGetEmergencies200Response.md)
+ - [Emergency](docs/Emergency.md)
+ - [EmergencyContent](docs/EmergencyContent.md)
+ - [EmergencyCta](docs/EmergencyCta.md)
+ - [EmergencyCtaType](docs/EmergencyCtaType.md)
+ - [EmergencyData](docs/EmergencyData.md)
+ - [EmergencyHour](docs/EmergencyHour.md)
+ - [EmergencySite](docs/EmergencySite.md)
  - [EnrolMfaRequest](docs/EnrolMfaRequest.md)
  - [ErrorResponse](docs/ErrorResponse.md)
  - [EscError](docs/EscError.md)
