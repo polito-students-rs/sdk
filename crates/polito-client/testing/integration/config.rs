@@ -83,11 +83,32 @@ pub async fn post_json(path: &str, body: String) -> reqwest::StatusCode {
 
 /// SDK client that sends `Prefer: <prefer>` on every request.
 pub fn sdk_with_prefer(prefer: &str) -> polito_client::PolitoClient {
+    sdk_with_headers(prefer_headers(prefer))
+}
+
+/// SDK client that sends `Prefer: <prefer>` and a mock bearer token on every
+/// request, without logging in: with `Prefer: code=...` the login itself
+/// would fail. Protected routes then answer the preferred code instead of
+/// 401.
+pub fn sdk_with_prefer_authorized(prefer: &str) -> polito_client::PolitoClient {
+    let mut headers = prefer_headers(prefer);
+    headers.insert(
+        reqwest::header::AUTHORIZATION,
+        HeaderValue::from_static("Bearer mock-token"),
+    );
+    sdk_with_headers(headers)
+}
+
+fn prefer_headers(prefer: &str) -> HeaderMap {
     let mut headers = HeaderMap::new();
     headers.insert(
         "Prefer",
         HeaderValue::from_str(prefer).expect("valid header value"),
     );
+    headers
+}
+
+fn sdk_with_headers(headers: HeaderMap) -> polito_client::PolitoClient {
     let http = reqwest::Client::builder()
         .default_headers(headers)
         .build()

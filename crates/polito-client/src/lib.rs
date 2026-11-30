@@ -1,5 +1,6 @@
 #![allow(clippy::too_many_arguments)]
 
+pub mod announcements;
 pub mod auth;
 mod client;
 mod error;
