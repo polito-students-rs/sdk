@@ -291,6 +291,12 @@ pub const OPERATIONS: &[Operation] = &[
         method: "GET",
     },
     Operation {
+        operation_id: Some(r#"Emergencies_getEmergencies"#),
+        path: r#"/emergencies"#,
+        security: None,
+        method: "GET",
+    },
+    Operation {
         operation_id: Some(r#"Esc_escGet"#),
         path: r#"/esc"#,
         security: None,
