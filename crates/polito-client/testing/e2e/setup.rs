@@ -1,8 +1,8 @@
 //! What every e2e test receives.
 
-use std::fmt;
-use std::error;
 use std::env;
+use std::error;
+use std::fmt;
 
 use anyhow::Result;
 use polito_client::PolitoClient;

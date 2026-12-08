@@ -8,6 +8,7 @@ mod error;
 pub mod esc;
 pub mod event_admission;
 pub mod exams;
+pub mod job_offers;
 mod middleware;
 mod session;
 

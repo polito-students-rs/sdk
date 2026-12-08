@@ -16,6 +16,7 @@ mod esc;
 mod event_admission;
 mod exams;
 mod helpers;
+mod job_offers;
 mod mfa;
 mod server;
 mod service_link;
@@ -175,6 +176,34 @@ fn tests() -> Vec<Trial> {
         async_test(
             "exams::sdk_random_payloads_deserialize",
             exams::sdk_random_payloads_deserialize,
+        ),
+        async_test(
+            "job_offers::sdk_list_maps_spec_schema",
+            job_offers::sdk_list_maps_spec_schema,
+        ),
+        async_test(
+            "job_offers::sdk_get_maps_spec_schema",
+            job_offers::sdk_get_maps_spec_schema,
+        ),
+        async_test(
+            "job_offers::sdk_get_listed_offers",
+            job_offers::sdk_get_listed_offers,
+        ),
+        async_test(
+            "job_offers::sdk_requires_login",
+            job_offers::sdk_requires_login,
+        ),
+        async_test(
+            "job_offers::sdk_bad_request_is_rejected",
+            job_offers::sdk_bad_request_is_rejected,
+        ),
+        async_test(
+            "job_offers::sdk_server_error_is_reported",
+            job_offers::sdk_server_error_is_reported,
+        ),
+        async_test(
+            "job_offers::sdk_random_payloads_deserialize",
+            job_offers::sdk_random_payloads_deserialize,
         ),
         async_test("auth::login_stores_session", auth::login_stores_session),
         async_test(

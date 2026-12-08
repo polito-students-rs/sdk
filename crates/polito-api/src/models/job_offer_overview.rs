@@ -14,13 +14,13 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct JobOfferOverview {
     #[serde(rename = "id")]
-    pub id: f64,
+    pub id: i32,
     #[serde(rename = "title")]
     pub title: String,
     #[serde(rename = "location")]
     pub location: String,
     #[serde(rename = "companyId")]
-    pub company_id: f64,
+    pub company_id: i32,
     #[serde(rename = "companyName")]
     pub company_name: String,
     #[serde(rename = "createdAtDate")]
@@ -31,10 +31,10 @@ pub struct JobOfferOverview {
 
 impl JobOfferOverview {
     pub fn new(
-        id: f64,
+        id: i32,
         title: String,
         location: String,
-        company_id: f64,
+        company_id: i32,
         company_name: String,
         created_at_date: chrono::NaiveDate,
         ends_at_date: chrono::NaiveDate,
