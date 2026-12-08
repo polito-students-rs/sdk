@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Lecture {
     #[serde(rename = "id")]
-    pub id: f64,
+    pub id: i32,
     #[serde(rename = "startsAt")]
     pub starts_at: chrono::DateTime<chrono::FixedOffset>,
     #[serde(rename = "endsAt")]
@@ -37,7 +37,7 @@ pub struct Lecture {
 
 impl Lecture {
     pub fn new(
-        id: f64,
+        id: i32,
         starts_at: chrono::DateTime<chrono::FixedOffset>,
         ends_at: chrono::DateTime<chrono::FixedOffset>,
         r#type: String,

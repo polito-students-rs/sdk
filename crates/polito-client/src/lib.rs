@@ -9,6 +9,7 @@ pub mod esc;
 pub mod event_admission;
 pub mod exams;
 pub mod job_offers;
+pub mod lectures;
 mod middleware;
 mod session;
 

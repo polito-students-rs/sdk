@@ -1,12 +1,12 @@
 overlay: 1.0.0
 info:
   title: Job offer integers
-  version: 1.0.0
+  version: 1.0.1
 actions:
   - target: $.components.schemas.JobOfferOverview.properties.id
     description: >-
       `/job-offers/{jobOfferId}` takes the id as an integer, the schema
-      declares a number: the client would need a float-to-int cast to pass an
+      declares a number. The client would need a float-to-int cast to pass an
       id from the list to the detail. `JobOffer` inherits it through `allOf`
     update:
       type: integer

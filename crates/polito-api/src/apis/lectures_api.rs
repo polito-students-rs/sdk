@@ -32,7 +32,7 @@ pub trait LecturesApi: Send + Sync {
         &self,
         from_date: Option<chrono::NaiveDate>,
         to_date: Option<chrono::NaiveDate>,
-        course_ids_left_square_bracket_right_square_bracket: Option<Vec<f64>>,
+        course_ids_left_square_bracket_right_square_bracket: Option<Vec<i32>>,
     ) -> Result<models::LecturesGetLectures200Response, Error<LecturesGetLecturesError>>;
 }
 
@@ -56,7 +56,7 @@ impl LecturesApi for LecturesApiClient {
         &self,
         from_date: Option<chrono::NaiveDate>,
         to_date: Option<chrono::NaiveDate>,
-        course_ids_left_square_bracket_right_square_bracket: Option<Vec<f64>>,
+        course_ids_left_square_bracket_right_square_bracket: Option<Vec<i32>>,
     ) -> Result<models::LecturesGetLectures200Response, Error<LecturesGetLecturesError>> {
         let local_var_configuration = &self.configuration;
 

@@ -26,6 +26,7 @@ mod event_admission;
 mod exams;
 mod helpers;
 mod job_offers;
+mod lectures;
 mod mfa;
 mod service_link;
 mod setup;
@@ -102,6 +103,16 @@ fn tests(run: &Option<(Handle, Setup)>) -> Vec<Trial> {
         async_test(
             "job_offers::detail_is_readable",
             job_offers::detail_is_readable,
+            run,
+        ),
+        async_test(
+            "lectures::list_is_readable",
+            lectures::list_is_readable,
+            run,
+        ),
+        async_test(
+            "lectures::course_filter_is_applied",
+            lectures::course_filter_is_applied,
             run,
         ),
         async_test("mfa::status_is_readable", mfa::status_is_readable, run),

@@ -1,0 +1,15 @@
+overlay: 1.0.0
+info:
+  title: Lectures integers
+  version: 1.0.0
+actions:
+  - target: $.paths['/lectures'].get.parameters[?@.name == 'courseIds[]'].schema.items
+    description: >-
+      the filter takes course ids, declared as numbers while
+      `Lecture.courseId` is an integer.
+    update:
+      type: integer
+  - target: $.components.schemas.Lecture.properties.id
+    description: an identifier declared as a number; upstream sends integers
+    update:
+      type: integer
