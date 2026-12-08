@@ -12,6 +12,9 @@
 //! - `POLITO_E2E_MOODLE_COURSE`: Moodle course id, needed by `moodle_link`;
 //! - `POLITO_E2E_MEETING_ID`: LiveClass meeting id, needed by `live_class_link`.
 //!
+//! A test whose variable is missing (see `Setup::require`) is reported as
+//! ignored, not failed.
+//!
 //! To add a test, write an `async fn(Setup) -> anyhow::Result<()>` in a
 //! module and register it in `tests()`.
 
@@ -30,13 +33,13 @@ use std::future::Future;
 use std::env;
 
 use anyhow::{Context, Result};
-use libtest_mimic::{Arguments, Trial};
+use libtest_mimic::{Arguments, Completion, Trial};
 use polito_client::PolitoClient;
 use polito_client::auth::Credentials;
 use tokio::runtime::{Handle, Runtime};
 
 use helpers::load_dotenv;
-use setup::Setup;
+use setup::{MissingEnv, Setup};
 
 fn tests(run: &Option<(Handle, Setup)>) -> Vec<Trial> {
     vec![
@@ -201,10 +204,14 @@ where
     Fut: Future<Output = Result<()>>,
 {
     let run = run.clone();
-    Trial::test(name, move || {
+    Trial::ignorable_test(name, move || {
         let (handle, setup) = run.ok_or("e2e: not logged in")?;
-        handle
-            .block_on(test(setup))
-            .map_err(|e| format!("{e:#}").into())
+        match handle.block_on(test(setup)) {
+            Ok(()) => Ok(Completion::Completed),
+            Err(e) => match e.downcast_ref::<MissingEnv>() {
+                Some(missing) => Ok(Completion::ignored_with(missing)),
+                None => Err(format!("{e:#}").into()),
+            },
+        }
     })
 }
