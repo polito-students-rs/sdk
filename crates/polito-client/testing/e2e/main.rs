@@ -202,7 +202,7 @@ async fn login() -> Result<Setup> {
         .build()
         .context("cannot build the client")?;
 
-    let session = client
+    client
         .auth()
         .login(credentials)
         .await

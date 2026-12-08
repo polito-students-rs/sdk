@@ -1,10 +1,8 @@
 //! Bookings, read-only.
 
-use anyhow::{Context, Result, ensure};
+use anyhow::{Context, Result};
 use polito_client::bookings::BookingPlaceRef;
-use serde_json::Value;
 
-use crate::helpers::{FieldReport, get_json};
 use crate::setup::Setup;
 
 /// Topics and subtopics deserialize (optional `startDate`, requirements).

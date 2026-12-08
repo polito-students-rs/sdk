@@ -16,6 +16,7 @@ pub fn load_dotenv() -> Result<()> {
 
 /// Raw `GET {base_url}{path}` with the session token, bypassing the
 /// generated models: to inspect a payload they reject.
+#[allow(dead_code)]
 pub async fn get_json(setup: &Setup, path: &str) -> Result<Value> {
     let session = setup.client.session().context("not logged in")?;
     let response = reqwest::Client::new()
@@ -34,6 +35,7 @@ pub async fn get_json(setup: &Setup, path: &str) -> Result<Value> {
 
 /// Fields of a JSON object that break its spec schema, by name only (values
 /// may be personal).
+#[allow(dead_code)]
 #[derive(Default)]
 pub struct FieldReport {
     objects: usize,
@@ -45,6 +47,7 @@ pub struct FieldReport {
     unknown: BTreeMap<String, usize>,
 }
 
+#[allow(dead_code)]
 impl FieldReport {
     /// - `required`: required fields
     /// - `nullable`: fields that may be null
