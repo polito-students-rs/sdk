@@ -19,6 +19,7 @@ mod announcements;
 mod auth;
 mod bookings;
 mod esc;
+mod event_admission;
 mod helpers;
 mod mfa;
 mod service_link;
@@ -81,6 +82,11 @@ fn tests(run: &Option<(Handle, Setup)>) -> Vec<Trial> {
             run,
         ),
         async_test("esc::card_is_readable", esc::card_is_readable, run),
+        async_test(
+            "event_admission::list_is_readable",
+            event_admission::list_is_readable,
+            run,
+        ),
         async_test("mfa::status_is_readable", mfa::status_is_readable, run),
         async_test(
             "mfa::status_details_follow_spec",

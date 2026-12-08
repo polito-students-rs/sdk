@@ -13,6 +13,7 @@ mod auth;
 mod bookings;
 mod config;
 mod esc;
+mod event_admission;
 mod helpers;
 mod mfa;
 mod server;
@@ -133,6 +134,26 @@ fn tests() -> Vec<Trial> {
         async_test(
             "esc::sdk_random_payloads_deserialize",
             esc::sdk_random_payloads_deserialize,
+        ),
+        async_test(
+            "event_admission::sdk_list_maps_spec_examples",
+            event_admission::sdk_list_maps_spec_examples,
+        ),
+        async_test(
+            "event_admission::sdk_requires_login",
+            event_admission::sdk_requires_login,
+        ),
+        async_test(
+            "event_admission::sdk_bad_request_is_rejected",
+            event_admission::sdk_bad_request_is_rejected,
+        ),
+        async_test(
+            "event_admission::sdk_server_error_is_reported",
+            event_admission::sdk_server_error_is_reported,
+        ),
+        async_test(
+            "event_admission::sdk_random_payloads_deserialize",
+            event_admission::sdk_random_payloads_deserialize,
         ),
         async_test("auth::login_stores_session", auth::login_stores_session),
         async_test(

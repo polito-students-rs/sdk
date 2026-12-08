@@ -3,9 +3,10 @@
 pub mod announcements;
 pub mod auth;
 pub mod bookings;
-pub mod esc;
 mod client;
 mod error;
+pub mod esc;
+pub mod event_admission;
 mod middleware;
 mod session;
 
