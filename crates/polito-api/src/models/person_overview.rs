@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct PersonOverview {
     #[serde(rename = "id")]
-    pub id: f64,
+    pub id: i32,
     #[serde(rename = "firstName")]
     pub first_name: String,
     #[serde(rename = "lastName")]
@@ -27,7 +27,7 @@ pub struct PersonOverview {
 
 impl PersonOverview {
     pub fn new(
-        id: f64,
+        id: i32,
         first_name: String,
         last_name: String,
         picture: Option<String>,

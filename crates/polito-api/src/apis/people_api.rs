@@ -34,7 +34,7 @@ pub trait PeopleApi: Send + Sync {
     ///
     async fn people_get_person<'person_id>(
         &self,
-        person_id: f64,
+        person_id: i32,
     ) -> Result<models::PeopleGetPerson200Response, Error<PeopleGetPersonError>>;
 }
 
@@ -103,7 +103,7 @@ impl PeopleApi for PeopleApiClient {
 
     async fn people_get_person<'person_id>(
         &self,
-        person_id: f64,
+        person_id: i32,
     ) -> Result<models::PeopleGetPerson200Response, Error<PeopleGetPersonError>> {
         let local_var_configuration = &self.configuration;
 

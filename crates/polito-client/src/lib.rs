@@ -10,9 +10,10 @@ pub mod event_admission;
 pub mod exams;
 pub mod job_offers;
 pub mod lectures;
+mod middleware;
 pub mod news;
 pub mod offering;
-mod middleware;
+pub mod people;
 mod session;
 
 pub use client::{PolitoClient, PolitoClientBuilder};

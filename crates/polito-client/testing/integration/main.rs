@@ -21,6 +21,7 @@ mod lectures;
 mod mfa;
 mod news;
 mod offering;
+mod people;
 mod server;
 mod service_link;
 mod spec;
@@ -260,6 +261,35 @@ fn tests() -> Vec<Trial> {
         async_test(
             "offering::sdk_random_payloads_deserialize",
             offering::sdk_random_payloads_deserialize,
+        ),
+        async_test(
+            "people::sdk_search_maps_spec_examples",
+            people::sdk_search_maps_spec_examples,
+        ),
+        async_test(
+            "people::sdk_get_maps_spec_example",
+            people::sdk_get_maps_spec_example,
+        ),
+        async_test(
+            "people::sdk_get_searched_people",
+            people::sdk_get_searched_people,
+        ),
+        async_test(
+            "people::sdk_teacher_ids_are_accepted",
+            people::sdk_teacher_ids_are_accepted,
+        ),
+        async_test("people::sdk_requires_login", people::sdk_requires_login),
+        async_test(
+            "people::sdk_bad_request_is_rejected",
+            people::sdk_bad_request_is_rejected,
+        ),
+        async_test(
+            "people::sdk_server_error_is_reported",
+            people::sdk_server_error_is_reported,
+        ),
+        async_test(
+            "people::sdk_random_payloads_deserialize",
+            people::sdk_random_payloads_deserialize,
         ),
         async_test("auth::login_stores_session", auth::login_stores_session),
         async_test(

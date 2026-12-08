@@ -15,7 +15,7 @@ use serde::{Deserialize, Serialize};
 pub struct PersonCourse {
     /// The identifier for this course
     #[serde(rename = "id")]
-    pub id: i32,
+    pub id: String,
     /// The shortcode for this course
     #[serde(rename = "shortcode", skip_serializing_if = "Option::is_none")]
     pub shortcode: Option<String>,
@@ -27,11 +27,11 @@ pub struct PersonCourse {
     pub role: String,
     /// The year this course was given in
     #[serde(rename = "year")]
-    pub year: f64,
+    pub year: i32,
 }
 
 impl PersonCourse {
-    pub fn new(id: i32, name: String, role: String, year: f64) -> PersonCourse {
+    pub fn new(id: String, name: String, role: String, year: i32) -> PersonCourse {
         PersonCourse {
             id,
             shortcode: None,

@@ -1,0 +1,47 @@
+overlay: 1.0.0
+info:
+  title: People fixes
+  version: 1.0.0
+actions:
+  - target: $.components.schemas.PersonOverview.properties.id
+    description: >-
+      an identifier declared as a number, while the ids pointing at people
+      (`Teacher.id`, `Lecture.teacherId`, `Exam.teacherId`) are integers.
+      `Person` inherits it through `allOf`
+    update:
+      type: integer
+  - target: $.paths['/people/{personId}'].get.parameters[?@.name == 'personId'].schema
+    description: same id as `PersonOverview.id`, declared as a number
+    update:
+      type: integer
+  - target: $.components.schemas.Person.properties.profileUrl
+    description: upstream returns null for people without a profile page
+    update:
+      nullable: true
+  - target: $.components.schemas.PersonCourse.properties.id
+    description: >-
+      a course id declared as an integer, upstream sends a string
+      (`"202011"`)
+    update:
+      type: string
+      example: '258674'
+  - target: $.components.schemas.PersonCourse.example
+    description: the example follows the type of `id`, or Prism rejects it
+    update:
+      id: '258674'
+  - target: $.components.schemas.Person.example.courses[*]
+    description: the example follows the type of `PersonCourse.id`, or Prism rejects it
+    update:
+      id: '258674'
+  - target: $.components.schemas.PersonCourse.properties.year
+    description: a year declared as a number, `CourseStatistics.year` is an integer
+    update:
+      type: integer
+  - target: $.components.schemas.PersonOverview.example
+    description: >-
+      Prism merges `allOf` and keeps this example for `Person` too, so the
+      mock answers `/people/{personId}` without `email`, `phoneNumbers`,
+      `facilityShortName`, `profileUrl` and `courses`, then rejects its own
+      response. The property examples carry the same values, the list
+      example is unchanged
+    remove: true

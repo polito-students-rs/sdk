@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Person {
     #[serde(rename = "id")]
-    pub id: f64,
+    pub id: i32,
     #[serde(rename = "firstName")]
     pub first_name: String,
     #[serde(rename = "lastName")]
@@ -29,15 +29,15 @@ pub struct Person {
     pub phone_numbers: Vec<models::PhoneNumber>,
     #[serde(rename = "facilityShortName", deserialize_with = "Option::deserialize")]
     pub facility_short_name: Option<String>,
-    #[serde(rename = "profileUrl")]
-    pub profile_url: String,
+    #[serde(rename = "profileUrl", deserialize_with = "Option::deserialize")]
+    pub profile_url: Option<String>,
     #[serde(rename = "courses", deserialize_with = "Option::deserialize")]
     pub courses: Option<Vec<models::PersonCourse>>,
 }
 
 impl Person {
     pub fn new(
-        id: f64,
+        id: i32,
         first_name: String,
         last_name: String,
         picture: Option<String>,
@@ -45,7 +45,7 @@ impl Person {
         email: String,
         phone_numbers: Vec<models::PhoneNumber>,
         facility_short_name: Option<String>,
-        profile_url: String,
+        profile_url: Option<String>,
         courses: Option<Vec<models::PersonCourse>>,
     ) -> Person {
         Person {
