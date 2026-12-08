@@ -28,6 +28,7 @@ mod helpers;
 mod job_offers;
 mod lectures;
 mod mfa;
+mod news;
 mod service_link;
 mod setup;
 
@@ -115,6 +116,8 @@ fn tests(run: &Option<(Handle, Setup)>) -> Vec<Trial> {
             lectures::course_filter_is_applied,
             run,
         ),
+        async_test("news::list_is_readable", news::list_is_readable, run),
+        async_test("news::detail_is_readable", news::detail_is_readable, run),
         async_test("mfa::status_is_readable", mfa::status_is_readable, run),
         async_test(
             "mfa::status_details_follow_spec",

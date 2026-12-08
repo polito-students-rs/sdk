@@ -19,8 +19,10 @@ mod helpers;
 mod job_offers;
 mod lectures;
 mod mfa;
+mod news;
 mod server;
 mod service_link;
+mod spec;
 
 use std::future::Future;
 
@@ -226,6 +228,28 @@ fn tests() -> Vec<Trial> {
         async_test(
             "lectures::sdk_random_payloads_deserialize",
             lectures::sdk_random_payloads_deserialize,
+        ),
+        async_test(
+            "news::sdk_list_maps_spec_examples",
+            news::sdk_list_maps_spec_examples,
+        ),
+        async_test(
+            "news::sdk_get_maps_spec_example",
+            news::sdk_get_maps_spec_example,
+        ),
+        async_test("news::sdk_get_listed_news", news::sdk_get_listed_news),
+        async_test("news::sdk_requires_login", news::sdk_requires_login),
+        async_test(
+            "news::sdk_bad_request_is_rejected",
+            news::sdk_bad_request_is_rejected,
+        ),
+        async_test(
+            "news::sdk_server_error_is_reported",
+            news::sdk_server_error_is_reported,
+        ),
+        async_test(
+            "news::sdk_random_payloads_deserialize",
+            news::sdk_random_payloads_deserialize,
         ),
         async_test("auth::login_stores_session", auth::login_stores_session),
         async_test(

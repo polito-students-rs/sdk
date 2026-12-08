@@ -19,9 +19,9 @@ use std::time::{Duration, Instant};
 use anyhow::{Context, Result, bail, ensure};
 
 use crate::helpers::{load_dotenv, workspace_root};
+use crate::spec::SPEC_PATH;
 
 const STARTUP_TIMEOUT: Duration = Duration::from_secs(60);
-const SPEC_PATH: &str = "target/codegen/openapi.yaml";
 
 pub struct MockServer {
     base_url: String,

@@ -1,0 +1,22 @@
+overlay: 1.0.0
+info:
+  title: News integers and mock example
+  version: 1.0.0
+actions:
+  - target: $.components.schemas.NewsItemOverview.properties.id
+    description: >-
+      an identifier declared as a number; upstream sends integers. `NewsItem`
+      inherits it through `allOf`
+    update:
+      type: integer
+  - target: $.paths['/news/{newsItemId}'].get.parameters[?@.name == 'newsItemId'].schema
+    description: same id as `NewsItemOverview.id`, declared as a number
+    update:
+      type: integer
+  - target: $.components.schemas.NewsItemOverview.example
+    description: >-
+      Prism merges `allOf` and keeps this example for `NewsItem` too, so the
+      mock answers `/news/{newsItemId}` without `location`, `htmlContent` and
+      `extras`, then rejects its own response. The property examples carry the
+      same values, the list example is unchanged
+    remove: true

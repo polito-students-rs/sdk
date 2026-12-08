@@ -10,6 +10,7 @@ pub mod event_admission;
 pub mod exams;
 pub mod job_offers;
 pub mod lectures;
+pub mod news;
 mod middleware;
 mod session;
 

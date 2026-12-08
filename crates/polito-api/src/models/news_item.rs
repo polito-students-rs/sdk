@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct NewsItem {
     #[serde(rename = "id")]
-    pub id: f64,
+    pub id: i32,
     #[serde(rename = "title")]
     pub title: String,
     #[serde(rename = "isEvent")]
@@ -37,7 +37,7 @@ pub struct NewsItem {
 
 impl NewsItem {
     pub fn new(
-        id: f64,
+        id: i32,
         title: String,
         is_event: bool,
         short_description: String,

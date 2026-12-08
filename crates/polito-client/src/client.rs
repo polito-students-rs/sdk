@@ -9,6 +9,7 @@ use polito_api::apis::event_admissions_api::{EventAdmissionsApi, EventAdmissions
 use polito_api::apis::exams_api::{ExamsApi, ExamsApiClient};
 use polito_api::apis::job_offers_api::{JobOffersApi, JobOffersApiClient};
 use polito_api::apis::lectures_api::{LecturesApi, LecturesApiClient};
+use polito_api::apis::news_api::{NewsApi, NewsApiClient};
 use polito_api::models::{Client as AppInfo, Device, update_preferences_request::Language};
 
 use crate::announcements::Announcements;
@@ -21,6 +22,7 @@ use crate::exams::Exams;
 use crate::job_offers::JobOffers;
 use crate::lectures::Lectures;
 use crate::middleware::AuthMiddleware;
+use crate::news::News;
 use crate::session::{Session, SessionStore};
 
 /// First server of the spec (production).
@@ -44,6 +46,7 @@ pub struct PolitoClient {
     pub(crate) exams_api: Arc<dyn ExamsApi>,
     pub(crate) job_offers_api: Arc<dyn JobOffersApi>,
     pub(crate) lectures_api: Arc<dyn LecturesApi>,
+    pub(crate) news_api: Arc<dyn NewsApi>,
     pub(crate) app: Option<AppInfo>,
     pub(crate) device: Device,
     pub(crate) language: Option<Language>,
@@ -84,6 +87,10 @@ impl PolitoClient {
 
     pub fn lectures(&self) -> Lectures<'_> {
         Lectures::new(self)
+    }
+
+    pub fn news(&self) -> News<'_> {
+        News::new(self)
     }
 
     /// Current session, if logged in.
@@ -184,7 +191,8 @@ impl PolitoClientBuilder {
             ))),
             exams_api: Arc::new(ExamsApiClient::new(Arc::clone(&configuration))),
             job_offers_api: Arc::new(JobOffersApiClient::new(Arc::clone(&configuration))),
-            lectures_api: Arc::new(LecturesApiClient::new(configuration)),
+            lectures_api: Arc::new(LecturesApiClient::new(Arc::clone(&configuration))),
+            news_api: Arc::new(NewsApiClient::new(configuration)),
             app: self.app,
             device: self.device.unwrap_or_else(default_device),
             language: self.language,

@@ -33,7 +33,7 @@ pub trait NewsApi: Send + Sync {
     ///
     async fn news_get_news_item<'news_item_id>(
         &self,
-        news_item_id: f64,
+        news_item_id: i32,
     ) -> Result<models::NewsGetNewsItem200Response, Error<NewsGetNewsItemError>>;
 }
 
@@ -100,7 +100,7 @@ impl NewsApi for NewsApiClient {
 
     async fn news_get_news_item<'news_item_id>(
         &self,
-        news_item_id: f64,
+        news_item_id: i32,
     ) -> Result<models::NewsGetNewsItem200Response, Error<NewsGetNewsItemError>> {
         let local_var_configuration = &self.configuration;
 
