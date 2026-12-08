@@ -20,12 +20,14 @@ mod auth;
 mod bookings;
 mod esc;
 mod event_admission;
+mod exams;
 mod helpers;
 mod mfa;
 mod service_link;
 mod setup;
 
 use std::future::Future;
+use std::env;
 
 use anyhow::{Context, Result};
 use libtest_mimic::{Arguments, Trial};
@@ -87,6 +89,7 @@ fn tests(run: &Option<(Handle, Setup)>) -> Vec<Trial> {
             event_admission::list_is_readable,
             run,
         ),
+        async_test("exams::list_is_readable", exams::list_is_readable, run),
         async_test("mfa::status_is_readable", mfa::status_is_readable, run),
         async_test(
             "mfa::status_details_follow_spec",
@@ -141,10 +144,15 @@ async fn login() -> Result<Setup> {
     let base_url = polito_api::spec::SERVERS[0].url.to_owned();
     eprintln!("e2e: running against {base_url}");
 
+    let username = env::var("POLITO_E2E_USERNAME")
+        .context("set POLITO_E2E_USERNAME in .env.test")?;
+    let password = env::var("POLITO_E2E_PASSWORD")
+        .context("set POLITO_E2E_PASSWORD in .env.test")?;
+
     // secrets are never printed, not even in errors
     let credentials = Credentials::basic(
-        std::env::var("POLITO_E2E_USERNAME").context("set POLITO_E2E_USERNAME in .env.test")?,
-        std::env::var("POLITO_E2E_PASSWORD").context("set POLITO_E2E_PASSWORD in .env.test")?,
+        &username,
+        &password,
     );
     let client = PolitoClient::builder()
         .base_path(&base_url)
@@ -156,6 +164,18 @@ async fn login() -> Result<Setup> {
         .login(credentials)
         .await
         .context("login failed")?;
+
+    let student_id = username
+        .split_once("@")
+        .context("switch career failed")?
+        .0;
+
+    let session = client
+        .auth()
+        .switch_career(student_id)
+        .await
+        .context("switch career failed")?;
+
     eprintln!(
         "e2e: logged in as {} ({})",
         session.username(),

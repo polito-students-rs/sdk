@@ -14,6 +14,7 @@ mod bookings;
 mod config;
 mod esc;
 mod event_admission;
+mod exams;
 mod helpers;
 mod mfa;
 mod server;
@@ -154,6 +155,26 @@ fn tests() -> Vec<Trial> {
         async_test(
             "event_admission::sdk_random_payloads_deserialize",
             event_admission::sdk_random_payloads_deserialize,
+        ),
+        async_test(
+            "exams::sdk_list_maps_spec_examples",
+            exams::sdk_list_maps_spec_examples,
+        ),
+        async_test("exams::sdk_book", exams::sdk_book),
+        async_test("exams::sdk_cancel", exams::sdk_cancel),
+        async_test("exams::sdk_reschedule", exams::sdk_reschedule),
+        async_test("exams::sdk_requires_login", exams::sdk_requires_login),
+        async_test(
+            "exams::sdk_bad_request_is_rejected",
+            exams::sdk_bad_request_is_rejected,
+        ),
+        async_test(
+            "exams::sdk_server_error_is_reported",
+            exams::sdk_server_error_is_reported,
+        ),
+        async_test(
+            "exams::sdk_random_payloads_deserialize",
+            exams::sdk_random_payloads_deserialize,
         ),
         async_test("auth::login_stores_session", auth::login_stores_session),
         async_test(

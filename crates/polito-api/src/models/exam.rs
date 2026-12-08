@@ -15,8 +15,8 @@ use serde::{Deserialize, Serialize};
 pub struct Exam {
     #[serde(rename = "id")]
     pub id: i32,
-    #[serde(rename = "courseId")]
-    pub course_id: f64,
+    #[serde(rename = "courseId", deserialize_with = "Option::deserialize")]
+    pub course_id: Option<f64>,
     #[serde(rename = "courseShortcode")]
     pub course_shortcode: String,
     #[serde(rename = "courseName")]
@@ -62,7 +62,7 @@ pub struct Exam {
 impl Exam {
     pub fn new(
         id: i32,
-        course_id: f64,
+        course_id: Option<f64>,
         course_shortcode: String,
         course_name: String,
         teacher_id: i32,

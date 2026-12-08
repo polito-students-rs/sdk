@@ -6,6 +6,7 @@ use polito_api::apis::bookings_api::{BookingsApi, BookingsApiClient};
 use polito_api::apis::configuration::Configuration;
 use polito_api::apis::esc_api::{EscApi, EscApiClient};
 use polito_api::apis::event_admissions_api::{EventAdmissionsApi, EventAdmissionsApiClient};
+use polito_api::apis::exams_api::{ExamsApi, ExamsApiClient};
 use polito_api::models::{Client as AppInfo, Device, update_preferences_request::Language};
 
 use crate::announcements::Announcements;
@@ -14,6 +15,7 @@ use crate::bookings::Bookings;
 use crate::error::{ApiError, Result};
 use crate::esc::Esc;
 use crate::event_admission::EventAdmissions;
+use crate::exams::Exams;
 use crate::middleware::AuthMiddleware;
 use crate::session::{Session, SessionStore};
 
@@ -35,6 +37,7 @@ pub struct PolitoClient {
     pub(crate) bookings_api: Arc<dyn BookingsApi>,
     pub(crate) esc_api: Arc<dyn EscApi>,
     pub(crate) event_admissions_api: Arc<dyn EventAdmissionsApi>,
+    pub(crate) exams_api: Arc<dyn ExamsApi>,
     pub(crate) app: Option<AppInfo>,
     pub(crate) device: Device,
     pub(crate) language: Option<Language>,
@@ -63,6 +66,10 @@ impl PolitoClient {
 
     pub fn event_admissions(&self) -> EventAdmissions<'_> {
         EventAdmissions::new(self)
+    }
+
+    pub fn exams(&self) -> Exams<'_> {
+        Exams::new(self)
     }
 
     /// Current session, if logged in.
@@ -158,7 +165,10 @@ impl PolitoClientBuilder {
             announcements_api: Arc::new(AnnouncementsApiClient::new(Arc::clone(&configuration))),
             bookings_api: Arc::new(BookingsApiClient::new(Arc::clone(&configuration))),
             esc_api: Arc::new(EscApiClient::new(Arc::clone(&configuration))),
-            event_admissions_api: Arc::new(EventAdmissionsApiClient::new(configuration)),
+            event_admissions_api: Arc::new(EventAdmissionsApiClient::new(Arc::clone(
+                &configuration,
+            ))),
+            exams_api: Arc::new(ExamsApiClient::new(configuration)),
             app: self.app,
             device: self.device.unwrap_or_else(default_device),
             language: self.language,

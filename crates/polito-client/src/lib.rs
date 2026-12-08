@@ -7,6 +7,7 @@ mod client;
 mod error;
 pub mod esc;
 pub mod event_admission;
+pub mod exams;
 mod middleware;
 mod session;
 
