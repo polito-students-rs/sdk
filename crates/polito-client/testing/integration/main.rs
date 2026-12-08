@@ -20,6 +20,7 @@ mod job_offers;
 mod lectures;
 mod mfa;
 mod news;
+mod offering;
 mod server;
 mod service_link;
 mod spec;
@@ -230,6 +231,35 @@ fn tests() -> Vec<Trial> {
         async_test(
             "news::sdk_random_payloads_deserialize",
             news::sdk_random_payloads_deserialize,
+        ),
+        async_test(
+            "offering::sdk_get_maps_spec_examples",
+            offering::sdk_get_maps_spec_examples,
+        ),
+        async_test(
+            "offering::sdk_ids_are_accepted_downstream",
+            offering::sdk_ids_are_accepted_downstream,
+        ),
+        async_test(
+            "offering::sdk_path_segments_are_encoded",
+            offering::sdk_path_segments_are_encoded,
+        ),
+        async_test(
+            "offering::sdk_year_is_accepted",
+            offering::sdk_year_is_accepted,
+        ),
+        async_test("offering::sdk_requires_login", offering::sdk_requires_login),
+        async_test(
+            "offering::sdk_bad_request_is_rejected",
+            offering::sdk_bad_request_is_rejected,
+        ),
+        async_test(
+            "offering::sdk_server_error_is_reported",
+            offering::sdk_server_error_is_reported,
+        ),
+        async_test(
+            "offering::sdk_random_payloads_deserialize",
+            offering::sdk_random_payloads_deserialize,
         ),
         async_test("auth::login_stores_session", auth::login_stores_session),
         async_test(

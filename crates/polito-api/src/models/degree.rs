@@ -30,7 +30,7 @@ pub struct Degree {
     #[serde(rename = "class")]
     pub class: Box<models::DegreeClass>,
     #[serde(rename = "year")]
-    pub year: f64,
+    pub year: i32,
     /// All the available editions of this degree
     #[serde(rename = "editions")]
     pub editions: Vec<String>,
@@ -54,7 +54,7 @@ impl Degree {
         location: String,
         duration: String,
         class: models::DegreeClass,
-        year: f64,
+        year: i32,
         editions: Vec<String>,
         notes: Vec<String>,
         objectives: models::DegreeObjectives,

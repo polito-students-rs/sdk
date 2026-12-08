@@ -13,8 +13,8 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CourseStatistics {
-    #[serde(rename = "shortcode")]
-    pub shortcode: String,
+    #[serde(rename = "shortcode", skip_serializing_if = "Option::is_none")]
+    pub shortcode: Option<String>,
     #[serde(rename = "year")]
     pub year: i32,
     #[serde(rename = "teacher")]
@@ -39,7 +39,6 @@ pub struct CourseStatistics {
 
 impl CourseStatistics {
     pub fn new(
-        shortcode: String,
         year: i32,
         teacher: models::Teacher,
         total_enrolled: i32,
@@ -52,7 +51,7 @@ impl CourseStatistics {
         teachers: Vec<models::Teacher>,
     ) -> CourseStatistics {
         CourseStatistics {
-            shortcode,
+            shortcode: None,
             year,
             teacher: Box::new(teacher),
             total_enrolled,

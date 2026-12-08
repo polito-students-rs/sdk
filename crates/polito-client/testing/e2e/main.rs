@@ -29,6 +29,7 @@ mod job_offers;
 mod lectures;
 mod mfa;
 mod news;
+mod offering;
 mod service_link;
 mod setup;
 
@@ -118,6 +119,12 @@ fn tests(run: &Option<(Handle, Setup)>) -> Vec<Trial> {
         ),
         async_test("news::list_is_readable", news::list_is_readable, run),
         async_test("news::detail_is_readable", news::detail_is_readable, run),
+        async_test("offering::get_is_readable", offering::get_is_readable, run),
+        async_test(
+            "offering::degree_course_statistics_are_readable",
+            offering::degree_course_statistics_are_readable,
+            run,
+        ),
         async_test("mfa::status_is_readable", mfa::status_is_readable, run),
         async_test(
             "mfa::status_details_follow_spec",

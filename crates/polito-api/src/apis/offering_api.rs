@@ -27,8 +27,8 @@ pub trait OfferingApi: Send + Sync {
     async fn offering_get_course_statistics<'course_shortcode, 'year, 'teacher_id>(
         &self,
         course_shortcode: &'course_shortcode str,
-        year: Option<&'year str>,
-        teacher_id: Option<&'teacher_id str>,
+        year: Option<i32>,
+        teacher_id: Option<i32>,
     ) -> Result<
         models::OfferingGetCourseStatistics200Response,
         Error<OfferingGetCourseStatisticsError>,
@@ -75,8 +75,8 @@ impl OfferingApi for OfferingApiClient {
     async fn offering_get_course_statistics<'course_shortcode, 'year, 'teacher_id>(
         &self,
         course_shortcode: &'course_shortcode str,
-        year: Option<&'year str>,
-        teacher_id: Option<&'teacher_id str>,
+        year: Option<i32>,
+        teacher_id: Option<i32>,
     ) -> Result<
         models::OfferingGetCourseStatistics200Response,
         Error<OfferingGetCourseStatisticsError>,

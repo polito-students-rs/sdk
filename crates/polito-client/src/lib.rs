@@ -11,6 +11,7 @@ pub mod exams;
 pub mod job_offers;
 pub mod lectures;
 pub mod news;
+pub mod offering;
 mod middleware;
 mod session;
 
