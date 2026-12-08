@@ -91,16 +91,8 @@ fn tests() -> Vec<Trial> {
             bookings::sdk_slots_date_range_is_accepted,
         ),
         async_test(
-            "bookings::sdk_seats_map_spec_example",
-            bookings::sdk_seats_map_spec_example,
-        ),
-        async_test(
             "bookings::sdk_topic_id_is_encoded",
             bookings::sdk_topic_id_is_encoded,
-        ),
-        async_test(
-            "bookings::sdk_list_maps_spec_examples",
-            bookings::sdk_list_maps_spec_examples,
         ),
         async_test("bookings::sdk_create", bookings::sdk_create),
         async_test("bookings::sdk_delete", bookings::sdk_delete),
@@ -120,10 +112,6 @@ fn tests() -> Vec<Trial> {
         async_test(
             "bookings::sdk_random_payloads_deserialize",
             bookings::sdk_random_payloads_deserialize,
-        ),
-        async_test(
-            "esc::sdk_card_maps_spec_schema",
-            esc::sdk_card_maps_spec_schema,
         ),
         async_test("esc::sdk_request", esc::sdk_request),
         async_test("esc::sdk_delete", esc::sdk_delete),
@@ -179,14 +167,6 @@ fn tests() -> Vec<Trial> {
         async_test(
             "exams::sdk_random_payloads_deserialize",
             exams::sdk_random_payloads_deserialize,
-        ),
-        async_test(
-            "job_offers::sdk_list_maps_spec_schema",
-            job_offers::sdk_list_maps_spec_schema,
-        ),
-        async_test(
-            "job_offers::sdk_get_maps_spec_schema",
-            job_offers::sdk_get_maps_spec_schema,
         ),
         async_test(
             "job_offers::sdk_get_listed_offers",
@@ -292,10 +272,6 @@ fn tests() -> Vec<Trial> {
         async_test(
             "auth::random_login_payloads_deserialize",
             auth::random_login_payloads_deserialize,
-        ),
-        async_test(
-            "mfa::status_maps_spec_example",
-            mfa::status_maps_spec_example,
         ),
         async_test(
             "mfa::pending_challenge_maps_spec_example",

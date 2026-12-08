@@ -1,13 +1,16 @@
-use chrono::{DateTime, Utc};
 use polito_api::apis::{
     Error,
     announcements_api::{AnnouncementsApi, AnnouncementsApiClient},
 };
-use polito_client::announcements::AnnouncementScope;
+use polito_client::announcements::Announcement;
 use polito_client::auth::Credentials;
 use polito_client::{ApiError, PolitoClient};
 
-use crate::config;
+use crate::{config, spec};
+
+fn spec_list() -> Vec<Announcement> {
+    spec::response_example("get", "/announcements")
+}
 
 pub async fn returns_spec_examples() {
     let api = AnnouncementsApiClient::new(config::authenticated());
@@ -18,9 +21,7 @@ pub async fn returns_spec_examples() {
         .expect("request failed");
 
     // static examples from the spec: deterministic
-    assert_eq!(res.data.len(), 2);
-    assert_eq!(res.data[0].id, "abc-123");
-    assert!(!res.data[0].seen);
+    assert_eq!(res.data, spec_list());
 }
 
 pub async fn missing_token_is_unauthorized() {
@@ -72,37 +73,12 @@ async fn logged_in(sdk: PolitoClient) -> PolitoClient {
     sdk
 }
 
-fn utc(rfc3339: &str) -> DateTime<Utc> {
-    DateTime::parse_from_rfc3339(rfc3339)
-        .expect("valid date")
-        .with_timezone(&Utc)
-}
-
 pub async fn sdk_list_maps_spec_examples() {
     let sdk = logged_in(config::sdk()).await;
 
     let list = sdk.announcements().list().await.expect("list");
 
-    assert_eq!(list.len(), 2);
-    let first = &list[0];
-    assert_eq!(first.id, "abc-123");
-    assert_eq!(first.title, "Welcome to the app");
-    assert_eq!(first.contents, "Here is a quick guide to get started.");
-    assert_eq!(
-        first.description.as_deref(),
-        Some("Onboarding announcement")
-    );
-    assert_eq!(first.scope, AnnouncementScope::Onboarding);
-    assert!(!first.seen);
-    assert_eq!(first.date, utc("2026-01-01T12:00:00Z"));
-    assert_eq!(first.cover, None);
-
-    let second = &list[1];
-    assert_eq!(second.id, "def-456");
-    assert_eq!(second.description, None);
-    assert_eq!(second.scope, AnnouncementScope::AppInfo);
-    assert!(second.seen);
-    assert_eq!(second.date, utc("2026-02-15T09:30:00Z"));
+    assert_eq!(list, spec_list());
 }
 
 /// Prism validates the `new` query parameter: the request must match the spec.

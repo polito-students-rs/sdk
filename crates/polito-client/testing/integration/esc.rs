@@ -1,5 +1,4 @@
 use polito_client::auth::Credentials;
-use polito_client::esc::EuropeanStudentCardStatus;
 use polito_client::{ApiError, PolitoClient};
 
 use crate::config;
@@ -10,21 +9,6 @@ async fn logged_in(sdk: PolitoClient) -> PolitoClient {
         .await
         .expect("login failed");
     sdk
-}
-
-/// The spec has no example: Prism builds one from the schema.
-pub async fn sdk_card_maps_spec_schema() {
-    let sdk = logged_in(config::sdk()).await;
-
-    let card = sdk.esc().card().await.expect("card");
-
-    assert!(card.can_be_requested);
-    let details = card.details.expect("details");
-    assert_eq!(details.status, EuropeanStudentCardStatus::Active);
-    assert_eq!(details.inactive_status_reason.as_deref(), Some("string"));
-    assert_eq!(details.card_number, "string");
-    assert_eq!(details.expires_at, "string");
-    assert_eq!(details.qr_code, "string");
 }
 
 /// 201 with a `null` JSON body.

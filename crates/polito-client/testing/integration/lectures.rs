@@ -1,8 +1,9 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use chrono::NaiveDate;
 use polito_client::auth::Credentials;
+use polito_client::lectures::Lecture;
 use polito_client::{ApiError, PolitoClient};
 
-use crate::config;
+use crate::{config, spec};
 
 async fn logged_in(sdk: PolitoClient) -> PolitoClient {
     sdk.auth()
@@ -10,12 +11,6 @@ async fn logged_in(sdk: PolitoClient) -> PolitoClient {
         .await
         .expect("login failed");
     sdk
-}
-
-fn utc(rfc3339: &str) -> DateTime<Utc> {
-    DateTime::parse_from_rfc3339(rfc3339)
-        .expect("valid date")
-        .with_timezone(&Utc)
 }
 
 fn date(ymd: &str) -> NaiveDate {
@@ -27,36 +22,8 @@ pub async fn sdk_list_maps_spec_examples() {
 
     let list = sdk.lectures().list(None, None, &[]).await.expect("list");
 
-    assert_eq!(list.len(), 40);
-    let first = &list[0];
-    assert_eq!(first.id, 12131312);
-    assert_eq!(first.starts_at, utc("2021-09-28T14:30:00Z"));
-    assert_eq!(first.ends_at, utc("2021-09-28T17:30:00Z"));
-    assert_eq!(first.r#type, "Lezione");
-    assert_eq!(first.description, None);
-    assert_eq!(first.course_id, 252258);
-    assert_eq!(first.course_name, "Human Computer Interaction");
-    assert_eq!(first.teacher_id, 1847);
-    assert_eq!(first.place.building_id, "TO_CIT22");
-    assert_eq!(first.place.floor_id, "XPTE");
-    assert_eq!(first.place.room_id, "036");
-    assert_eq!(first.place.site_id, "TO_CIT");
-    assert_eq!(first.place.name, "Aula 1P");
-    assert_eq!(first.virtual_classrooms.len(), 1);
-    assert_eq!(first.virtual_classrooms[0].id, 149336);
-    assert_eq!(
-        first.virtual_classrooms[0].title,
-        "CYB / lecture 28.09.2021 (TLS, slides 1-40)"
-    );
-
-    let practice = &list[3];
-    assert_eq!(practice.id, 12131315);
-    assert_eq!(practice.r#type, "Esercitazione aula");
-    assert_eq!(
-        practice.description.as_deref(),
-        Some("Demos about TLS and SSH. Introduction to the laboratory.")
-    );
-    assert!(practice.virtual_classrooms.is_empty());
+    let expected: Vec<Lecture> = spec::response_example("get", "/lectures");
+    assert_eq!(list, expected);
 }
 
 /// Prism validates the query: dates as `format: date`, course ids as

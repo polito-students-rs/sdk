@@ -1,8 +1,8 @@
-use chrono::{DateTime, Utc};
 use polito_client::auth::Credentials;
+use polito_client::event_admission::Event;
 use polito_client::{ApiError, PolitoClient};
 
-use crate::config;
+use crate::{config, spec};
 
 async fn logged_in(sdk: PolitoClient) -> PolitoClient {
     sdk.auth()
@@ -12,38 +12,14 @@ async fn logged_in(sdk: PolitoClient) -> PolitoClient {
     sdk
 }
 
-fn utc(rfc3339: &str) -> DateTime<Utc> {
-    DateTime::parse_from_rfc3339(rfc3339)
-        .expect("valid date")
-        .with_timezone(&Utc)
-}
-
 /// The response has no example: Prism builds one from the property examples.
 pub async fn sdk_list_maps_spec_examples() {
     let sdk = logged_in(config::sdk()).await;
 
     let list = sdk.event_admissions().list().await.expect("list");
 
-    assert_eq!(list.len(), 1);
-    let event = &list[0];
-    assert_eq!(event.id, "graduation-2026-01");
-    assert_eq!(event.context_name, "Lauree");
-    assert_eq!(event.context_id, "LAUREE");
-    assert_eq!(event.title, "Cerimonia di proclamazione");
-    assert_eq!(event.event_starts_at, utc("2026-07-20T09:00:00Z"));
-    assert_eq!(event.event_ends_at, utc("2026-07-20T12:00:00Z"));
-    assert_eq!(
-        event.access_info,
-        "La invitiamo a presentarsi mezz’ora prima dell’orario previsto"
-    );
-    assert_eq!(
-        event.description.as_deref(),
-        Some("Cerimonia di proclamazione e consegna dei diplomi")
-    );
-    assert_eq!(event.place.as_deref(), Some("TO_CEN03_XPTE_000"));
-    assert_eq!(event.place_name.as_deref(), Some("Aula Magna"));
-    assert_eq!(event.total_admissions, 15);
-    assert_eq!(event.remaining_admissions, 8);
+    let expected: Event = spec::property_examples("Event");
+    assert_eq!(list, vec![expected]);
 }
 
 pub async fn sdk_requires_login() {

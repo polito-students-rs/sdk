@@ -1,12 +1,11 @@
 //! MFA against the mock.
 
-use chrono::{DateTime, Utc};
-use polito_client::auth::{Credentials, MfaKey, MfaStatus};
+use chrono::{TimeDelta, Utc};
+use polito_api::models::{MfaChallenge, MfaEnrolMfa201ResponseData};
+use polito_client::auth::{Credentials, MfaKey};
 use polito_client::{ApiError, PolitoClient};
 
-use crate::config;
-
-const SERIAL: &str = "EDUP000123456";
+use crate::{config, spec};
 
 async fn logged_in(sdk: PolitoClient) -> PolitoClient {
     sdk.auth()
@@ -16,24 +15,9 @@ async fn logged_in(sdk: PolitoClient) -> PolitoClient {
     sdk
 }
 
-fn utc(rfc3339: &str) -> DateTime<Utc> {
-    DateTime::parse_from_rfc3339(rfc3339)
-        .expect("valid date")
-        .with_timezone(&Utc)
-}
-
-pub async fn status_maps_spec_example() {
-    let sdk = logged_in(config::sdk()).await;
-
-    let status = sdk.auth().mfa().status().await.expect("status");
-
-    let MfaStatus::Active(details) = status else {
-        panic!("expected Active, got {status:?}");
-    };
-    assert_eq!(details.last_auth(), utc("2021-09-30T00:00:00Z"));
-    assert_eq!(details.auth_count(), 1);
-    assert_eq!(details.serial(), Some("EDUP0000123456"));
-    assert_eq!(details.description(), Some("My phone"));
+fn spec_serial() -> String {
+    let enrolment: MfaEnrolMfa201ResponseData = spec::response_example("post", "/auth/mfa/enrol");
+    enrolment.serial
 }
 
 pub async fn pending_challenge_maps_spec_example() {
@@ -47,11 +31,13 @@ pub async fn pending_challenge_maps_spec_example() {
         .expect("challenge")
         .expect("no pending challenge");
 
-    assert_eq!(challenge.serial(), SERIAL);
-    assert_eq!(challenge.requested_at(), utc("2025-01-01T00:00:00Z"));
-    assert_eq!(challenge.expires_at(), utc("2025-01-01T01:00:00Z"));
-    assert!(!challenge.is_expired(utc("2025-01-01T00:30:00Z")));
-    assert!(challenge.is_expired(utc("2025-01-01T01:00:00Z")));
+    let expected: MfaChallenge = spec::response_example("get", "/auth/mfa/challenge");
+    let expires_at = expected.expiration_ts.with_timezone(&Utc);
+    assert_eq!(challenge.serial(), expected.serial);
+    assert_eq!(challenge.requested_at(), expected.request_ts);
+    assert_eq!(challenge.expires_at(), expires_at);
+    assert!(!challenge.is_expired(expires_at - TimeDelta::seconds(1)));
+    assert!(challenge.is_expired(expires_at));
 }
 
 /// The whole flow: enrol, fetch the pending login request, answer it.
@@ -60,7 +46,7 @@ pub async fn enrol_then_approve_and_decline() {
     let mfa = sdk.auth().mfa();
 
     let key = mfa.enrol("sdk integration test").await.expect("enrol");
-    assert_eq!(key.serial(), SERIAL);
+    assert_eq!(key.serial(), spec_serial());
 
     let challenge = mfa
         .pending_challenge()

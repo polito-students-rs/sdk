@@ -45,7 +45,35 @@ pub fn property_examples<T: DeserializeOwned>(name: &str) -> T {
         .unwrap_or_else(|| panic!("schema {name} has no properties"));
     let object: Map<String, Value> = properties
         .iter()
-        .filter_map(|(key, property)| Some((key.clone(), property.get("example")?.clone())))
+        .map(|(key, property)| {
+            let example = property
+                .get("example")
+                .unwrap_or_else(|| panic!("property {name}.{key} has no example"));
+            (key.clone(), example.clone())
+        })
         .collect();
-    parse(&format!("property examples of {name}"), Value::Object(object))
+    parse(
+        &format!("property examples of {name}"),
+        Value::Object(object),
+    )
+}
+
+/// `data` of the media type `example` of the lowest 2xx response of
+/// `method path` (`path` as templated in the spec, e.g. `/news/{newsItemId}`).
+pub fn response_example<T: DeserializeOwned>(method: &str, path: &str) -> T {
+    let responses = document()
+        .get("paths")
+        .and_then(|paths| paths.get(path))
+        .and_then(|item| item.get(method))
+        .and_then(|operation| operation.get("responses"))
+        .and_then(Value::as_object)
+        .unwrap_or_else(|| panic!("{method} {path} not in the spec"));
+    let data = responses
+        .iter()
+        .filter(|(code, _)| code.starts_with('2'))
+        .min_by_key(|(code, _)| code.as_str())
+        .and_then(|(_, response)| response.pointer("/content/application~1json/example/data"))
+        .unwrap_or_else(|| panic!("{method} {path}: no response example"))
+        .clone();
+    parse(&format!("example of {method} {path}"), data)
 }

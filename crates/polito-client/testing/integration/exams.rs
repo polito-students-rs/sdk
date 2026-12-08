@@ -1,9 +1,8 @@
-use chrono::{DateTime, Utc};
 use polito_client::auth::Credentials;
-use polito_client::exams::{BookExamRequest, ExamStatus, RescheduleExamRequest};
+use polito_client::exams::{BookExamRequest, Exam, RescheduleExamRequest};
 use polito_client::{ApiError, PolitoClient};
 
-use crate::config;
+use crate::{config, spec};
 
 async fn logged_in(sdk: PolitoClient) -> PolitoClient {
     sdk.auth()
@@ -13,57 +12,13 @@ async fn logged_in(sdk: PolitoClient) -> PolitoClient {
     sdk
 }
 
-fn utc(rfc3339: &str) -> DateTime<Utc> {
-    DateTime::parse_from_rfc3339(rfc3339)
-        .expect("valid date")
-        .with_timezone(&Utc)
-}
-
 pub async fn sdk_list_maps_spec_examples() {
     let sdk = logged_in(config::sdk()).await;
 
     let list = sdk.exams().list().await.expect("list");
 
-    assert_eq!(list.len(), 2);
-    let booked = &list[0];
-    assert_eq!(booked.id, 888137);
-    assert_eq!(booked.course_id, Some(262147.0));
-    assert_eq!(booked.course_shortcode, "01UDROV");
-    assert_eq!(booked.course_name, "Cybersecurity (AA-ZZ)");
-    assert_eq!(booked.teacher_id, 1847);
-    assert_eq!(booked.r#type, "Scritto");
-    assert_eq!(booked.status, ExamStatus::Booked);
-    assert_eq!(booked.booking_starts_at, None);
-    assert_eq!(booked.booking_ends_at, utc("2022-08-23T14:00:00Z"));
-    assert_eq!(
-        booked.exam_starts_at,
-        Some(utc("2022-08-29T08:00:00Z").into())
-    );
-    assert_eq!(
-        booked.exam_ends_at,
-        Some(utc("2022-08-29T10:00:00Z").into())
-    );
-    assert_eq!(booked.booked_count, 12);
-    assert_eq!(booked.available_count, 8);
-    assert_eq!(booked.module_number, 1);
-    assert_eq!(booked.notes, None);
-    assert_eq!(booked.places.as_deref(), Some(&[][..]));
-    assert!(!booked.is_reschedulable);
-    assert_eq!(booked.question, None);
-    assert_eq!(
-        booked.feedback.as_deref(),
-        Some("Esiste già una prenotazione per l'esame in questione")
-    );
-    assert_eq!(booked.request_reason, None);
-    assert_eq!(booked.request_details, None);
-
-    let available = &list[1];
-    assert_eq!(available.id, 887981);
-    assert_eq!(available.course_shortcode, "01NYHOV");
-    assert_eq!(available.status, ExamStatus::Available);
-    assert_eq!(available.booked_count, 42);
-    assert_eq!(available.available_count, 108);
-    assert_eq!(available.feedback, None);
+    let expected: Vec<Exam> = spec::response_example("get", "/exams");
+    assert_eq!(list, expected);
 }
 
 /// Prism validates the body: `courseShortcode` is required, the rest optional.
