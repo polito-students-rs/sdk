@@ -25,6 +25,8 @@ pub struct BookingPhysicalPlaceRef {
     pub name: String,
     #[serde(rename = "description")]
     pub description: String,
+    #[serde(rename = "type")]
+    pub r#type: Type,
 }
 
 impl BookingPhysicalPlaceRef {
@@ -35,6 +37,7 @@ impl BookingPhysicalPlaceRef {
         site_id: String,
         name: String,
         description: String,
+        r#type: Type,
     ) -> BookingPhysicalPlaceRef {
         BookingPhysicalPlaceRef {
             building_id,
@@ -43,6 +46,19 @@ impl BookingPhysicalPlaceRef {
             site_id,
             name,
             description,
+            r#type,
         }
+    }
+}
+///
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
+pub enum Type {
+    #[serde(rename = "place")]
+    Place,
+}
+
+impl Default for Type {
+    fn default() -> Type {
+        Self::Place
     }
 }

@@ -85,21 +85,24 @@ pub async fn sdk_list_maps_spec_examples() {
 
     assert_eq!(list.len(), 2);
     let first = &list[0];
-    assert_eq!(first.id(), "abc-123");
-    assert_eq!(first.title(), "Welcome to the app");
-    assert_eq!(first.contents(), "Here is a quick guide to get started.");
-    assert_eq!(first.description(), Some("Onboarding announcement"));
-    assert_eq!(first.scope(), AnnouncementScope::Onboarding);
-    assert!(!first.is_seen());
-    assert_eq!(first.date(), utc("2026-01-01T12:00:00Z"));
-    assert_eq!(first.cover(), None);
+    assert_eq!(first.id, "abc-123");
+    assert_eq!(first.title, "Welcome to the app");
+    assert_eq!(first.contents, "Here is a quick guide to get started.");
+    assert_eq!(
+        first.description.as_deref(),
+        Some("Onboarding announcement")
+    );
+    assert_eq!(first.scope, AnnouncementScope::Onboarding);
+    assert!(!first.seen);
+    assert_eq!(first.date, utc("2026-01-01T12:00:00Z"));
+    assert_eq!(first.cover, None);
 
     let second = &list[1];
-    assert_eq!(second.id(), "def-456");
-    assert_eq!(second.description(), None);
-    assert_eq!(second.scope(), AnnouncementScope::AppInfo);
-    assert!(second.is_seen());
-    assert_eq!(second.date(), utc("2026-02-15T09:30:00Z"));
+    assert_eq!(second.id, "def-456");
+    assert_eq!(second.description, None);
+    assert_eq!(second.scope, AnnouncementScope::AppInfo);
+    assert!(second.seen);
+    assert_eq!(second.date, utc("2026-02-15T09:30:00Z"));
 }
 
 /// Prism validates the `new` query parameter: the request must match the spec.
@@ -118,7 +121,7 @@ pub async fn sdk_mark_as_read() {
 
     for announcement in &list {
         announcements
-            .mark_as_read(announcement.id())
+            .mark_as_read(&announcement.id)
             .await
             .expect("mark as read");
     }

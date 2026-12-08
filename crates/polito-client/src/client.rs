@@ -2,11 +2,13 @@ use std::sync::Arc;
 
 use polito_api::apis::announcements_api::{AnnouncementsApi, AnnouncementsApiClient};
 use polito_api::apis::auth_api::{AuthApi, AuthApiClient};
+use polito_api::apis::bookings_api::{BookingsApi, BookingsApiClient};
 use polito_api::apis::configuration::Configuration;
 use polito_api::models::{Client as AppInfo, Device, update_preferences_request::Language};
 
 use crate::announcements::Announcements;
 use crate::auth::Auth;
+use crate::bookings::Bookings;
 use crate::error::{ApiError, Result};
 use crate::middleware::AuthMiddleware;
 use crate::session::{Session, SessionStore};
@@ -26,6 +28,7 @@ pub struct PolitoClient {
     pub(crate) session: SessionStore,
     pub(crate) auth_api: Arc<dyn AuthApi>,
     pub(crate) announcements_api: Arc<dyn AnnouncementsApi>,
+    pub(crate) bookings_api: Arc<dyn BookingsApi>,
     pub(crate) app: Option<AppInfo>,
     pub(crate) device: Device,
     pub(crate) language: Option<Language>,
@@ -42,6 +45,10 @@ impl PolitoClient {
 
     pub fn announcements(&self) -> Announcements<'_> {
         Announcements::new(self)
+    }
+
+    pub fn bookings(&self) -> Bookings<'_> {
+        Bookings::new(self)
     }
 
     /// Current session, if logged in.
@@ -134,7 +141,8 @@ impl PolitoClientBuilder {
         Ok(PolitoClient {
             session,
             auth_api: Arc::new(AuthApiClient::new(Arc::clone(&configuration))),
-            announcements_api: Arc::new(AnnouncementsApiClient::new(configuration)),
+            announcements_api: Arc::new(AnnouncementsApiClient::new(Arc::clone(&configuration))),
+            bookings_api: Arc::new(BookingsApiClient::new(configuration)),
             app: self.app,
             device: self.device.unwrap_or_else(default_device),
             language: self.language,

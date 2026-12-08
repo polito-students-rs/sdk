@@ -28,8 +28,8 @@ impl<'a> Announcements<'a> {
         self.fetch(Some(true)).await
     }
 
-    /// Marks the announcement as read: [`Announcement::is_seen`] becomes
-    /// `true` from the next [`Announcements::list`].
+    /// Marks the announcement as read: [`Announcement::seen`] becomes `true`
+    /// from the next [`Announcements::list`].
     pub async fn mark_as_read(&self, id: &str) -> Result<()> {
         self.client
             .announcements_api
@@ -44,10 +44,6 @@ impl<'a> Announcements<'a> {
             .announcements_api
             .announcements_get_announcements(new)
             .await?;
-        Ok(response
-            .data
-            .into_iter()
-            .map(Announcement::from_model)
-            .collect())
+        Ok(response.data)
     }
 }

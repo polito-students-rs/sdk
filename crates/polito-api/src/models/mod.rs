@@ -132,6 +132,8 @@ pub mod degree_department;
 pub use self::degree_department::DegreeDepartment;
 pub mod degree_faculty;
 pub use self::degree_faculty::DegreeFaculty;
+pub mod degree_job_opportunities;
+pub use self::degree_job_opportunities::DegreeJobOpportunities;
 pub mod degree_objectives;
 pub use self::degree_objectives::DegreeObjectives;
 pub mod degree_overview;

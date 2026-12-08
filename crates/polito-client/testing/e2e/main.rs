@@ -1,6 +1,6 @@
-//! Manual end-to-end tests against the real API, with a real account.
+//! Automated end-to-end tests against the real API, with a real account.
 //!
-//! Never part of `cargo test` (`test = false`): run them with `just test-e2e`.
+//! Never part of `cargo test` (`test = false`). Run them with `just test-e2e`.
 //! Usual libtest arguments work, e.g. `just test-e2e service_link`.
 //!
 //! The runner logs in once, runs the tests one at a time in registration
@@ -17,6 +17,7 @@
 
 mod announcements;
 mod auth;
+mod bookings;
 mod helpers;
 mod mfa;
 mod service_link;
@@ -33,9 +34,6 @@ use tokio::runtime::{Handle, Runtime};
 use helpers::load_dotenv;
 use setup::Setup;
 
-/// Registration order is execution order: `auth::logout_invalidates_token`
-/// must stay last.
-/// `run` is what a trial needs to run: `None` when only listing.
 fn tests(run: &Option<(Handle, Setup)>) -> Vec<Trial> {
     vec![
         async_test("auth::session_is_complete", auth::session_is_complete, run),
@@ -64,6 +62,21 @@ fn tests(run: &Option<(Handle, Setup)>) -> Vec<Trial> {
         async_test(
             "announcements::list_new_is_readable",
             announcements::list_new_is_readable,
+            run,
+        ),
+        async_test(
+            "bookings::topics_are_readable",
+            bookings::topics_are_readable,
+            run,
+        ),
+        async_test(
+            "bookings::slots_are_readable",
+            bookings::slots_are_readable,
+            run,
+        ),
+        async_test(
+            "bookings::list_is_readable",
+            bookings::list_is_readable,
             run,
         ),
         async_test("mfa::status_is_readable", mfa::status_is_readable, run),
@@ -111,7 +124,6 @@ fn main() {
     let run = Some((runtime.handle().clone(), setup.clone()));
     let conclusion = libtest_mimic::run(&args, tests(&run));
 
-    // `exit` skips destructors: no session must stay open on the server
     runtime.block_on(logout(&setup.client));
     conclusion.exit();
 }

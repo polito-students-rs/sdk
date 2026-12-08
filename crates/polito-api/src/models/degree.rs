@@ -39,7 +39,7 @@ pub struct Degree {
     #[serde(rename = "objectives")]
     pub objectives: Box<models::DegreeObjectives>,
     #[serde(rename = "jobOpportunities")]
-    pub job_opportunities: Box<models::DegreeObjectives>,
+    pub job_opportunities: Box<models::DegreeJobOpportunities>,
     #[serde(rename = "tracks")]
     pub tracks: Vec<models::Track>,
 }
@@ -58,7 +58,7 @@ impl Degree {
         editions: Vec<String>,
         notes: Vec<String>,
         objectives: models::DegreeObjectives,
-        job_opportunities: models::DegreeObjectives,
+        job_opportunities: models::DegreeJobOpportunities,
         tracks: Vec<models::Track>,
     ) -> Degree {
         Degree {

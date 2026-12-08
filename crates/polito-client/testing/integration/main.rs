@@ -10,6 +10,7 @@
 
 mod announcements;
 mod auth;
+mod bookings;
 mod config;
 mod helpers;
 mod mfa;
@@ -69,6 +70,49 @@ fn tests() -> Vec<Trial> {
         async_test(
             "announcements::sdk_random_payloads_deserialize",
             announcements::sdk_random_payloads_deserialize,
+        ),
+        async_test(
+            "bookings::sdk_topics_map_spec_examples",
+            bookings::sdk_topics_map_spec_examples,
+        ),
+        async_test(
+            "bookings::sdk_slots_map_spec_examples",
+            bookings::sdk_slots_map_spec_examples,
+        ),
+        async_test(
+            "bookings::sdk_slots_date_range_is_accepted",
+            bookings::sdk_slots_date_range_is_accepted,
+        ),
+        async_test(
+            "bookings::sdk_seats_map_spec_example",
+            bookings::sdk_seats_map_spec_example,
+        ),
+        async_test(
+            "bookings::sdk_topic_id_is_encoded",
+            bookings::sdk_topic_id_is_encoded,
+        ),
+        async_test(
+            "bookings::sdk_list_maps_spec_examples",
+            bookings::sdk_list_maps_spec_examples,
+        ),
+        async_test("bookings::sdk_create", bookings::sdk_create),
+        async_test("bookings::sdk_delete", bookings::sdk_delete),
+        async_test(
+            "bookings::sdk_set_location_checked",
+            bookings::sdk_set_location_checked,
+        ),
+        async_test("bookings::sdk_requires_login", bookings::sdk_requires_login),
+        async_test(
+            "bookings::sdk_bad_request_is_rejected",
+            bookings::sdk_bad_request_is_rejected,
+        ),
+        async_test(
+            "bookings::sdk_server_error_is_reported",
+            bookings::sdk_server_error_is_reported,
+        ),
+        async_test(
+            "bookings::sdk_random_payloads_deserialize",
+            bookings::sdk_random_payloads_deserialize,
         ),
         async_test("auth::login_stores_session", auth::login_stores_session),
         async_test(

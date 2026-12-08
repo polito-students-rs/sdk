@@ -1,0 +1,23 @@
+overlay: 1.0.0
+info:
+  title: BookingPlaceRef discriminator property
+  version: 1.0.0
+actions:
+  - target: $.components.schemas.BookingPhysicalPlaceRef.properties
+    description: discriminator value of the `place` variant
+    update:
+      type:
+        type: string
+        enum:
+          - place
+  - target: $.components.schemas.BookingPhysicalPlaceRef.required
+    update: type
+  - target: $.components.schemas.BookingVirtualPlaceRef.properties
+    description: discriminator value of the `virtualPlace` variant
+    update:
+      type:
+        type: string
+        enum:
+          - virtualPlace
+  - target: $.components.schemas.BookingVirtualPlaceRef.required
+    update: type

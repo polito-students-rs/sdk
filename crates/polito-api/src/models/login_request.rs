@@ -11,17 +11,54 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(tag = "loginType")]
+#[derive(Clone, Debug, PartialEq)]
 pub enum LoginRequest {
-    #[serde(rename = "basic")]
     Basic(Box<models::LoginCredentialsBasic>),
-    #[serde(rename = "sso")]
     Sso(Box<models::LoginCredentialsSso>),
 }
 
 impl Default for LoginRequest {
     fn default() -> Self {
         Self::Basic(Default::default())
+    }
+}
+
+impl Serialize for LoginRequest {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        let (tag, value) = match self {
+            Self::Basic(x) => ("basic", serde_json::to_value(x)),
+            Self::Sso(x) => ("sso", serde_json::to_value(x)),
+        };
+        let mut value = value.map_err(serde::ser::Error::custom)?;
+        // the union variant decides the tag, as serde(tag) would, even if the variant left it unset or set another value
+        if let Some(map) = value.as_object_mut() {
+            map.insert(
+                "loginType".to_owned(),
+                serde_json::Value::String(tag.to_owned()),
+            );
+        }
+        value.serialize(serializer)
+    }
+}
+
+impl<'de> Deserialize<'de> for LoginRequest {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let value = serde_json::Value::deserialize(deserializer)?;
+        match value.get("loginType").and_then(serde_json::Value::as_str) {
+            Some("basic") => serde_json::from_value(value)
+                .map(Self::Basic)
+                .map_err(serde::de::Error::custom),
+            Some("sso") => serde_json::from_value(value)
+                .map(Self::Sso)
+                .map_err(serde::de::Error::custom),
+            Some(tag) => Err(serde::de::Error::unknown_variant(tag, &["basic", "sso"])),
+            None => Err(serde::de::Error::missing_field("loginType")),
+        }
     }
 }

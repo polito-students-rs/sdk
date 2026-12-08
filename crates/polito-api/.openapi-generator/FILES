@@ -87,6 +87,7 @@ src/models/degree.rs
 src/models/degree_class.rs
 src/models/degree_department.rs
 src/models/degree_faculty.rs
+src/models/degree_job_opportunities.rs
 src/models/degree_objectives.rs
 src/models/degree_overview.rs
 src/models/department.rs

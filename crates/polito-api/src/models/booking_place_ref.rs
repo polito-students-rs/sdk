@@ -11,17 +11,54 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(tag = "type")]
+#[derive(Clone, Debug, PartialEq)]
 pub enum BookingPlaceRef {
-    #[serde(rename = "place")]
     Place(Box<models::BookingPhysicalPlaceRef>),
-    #[serde(rename = "virtualPlace")]
     VirtualPlace(Box<models::BookingVirtualPlaceRef>),
 }
 
 impl Default for BookingPlaceRef {
     fn default() -> Self {
         Self::Place(Default::default())
+    }
+}
+
+impl Serialize for BookingPlaceRef {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        let (tag, value) = match self {
+            Self::Place(x) => ("place", serde_json::to_value(x)),
+            Self::VirtualPlace(x) => ("virtualPlace", serde_json::to_value(x)),
+        };
+        let mut value = value.map_err(serde::ser::Error::custom)?;
+        // the union variant decides the tag, as serde(tag) would, even if the variant left it unset or set another value
+        if let Some(map) = value.as_object_mut() {
+            map.insert("type".to_owned(), serde_json::Value::String(tag.to_owned()));
+        }
+        value.serialize(serializer)
+    }
+}
+
+impl<'de> Deserialize<'de> for BookingPlaceRef {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let value = serde_json::Value::deserialize(deserializer)?;
+        match value.get("type").and_then(serde_json::Value::as_str) {
+            Some("place") => serde_json::from_value(value)
+                .map(Self::Place)
+                .map_err(serde::de::Error::custom),
+            Some("virtualPlace") => serde_json::from_value(value)
+                .map(Self::VirtualPlace)
+                .map_err(serde::de::Error::custom),
+            Some(tag) => Err(serde::de::Error::unknown_variant(
+                tag,
+                &["place", "virtualPlace"],
+            )),
+            None => Err(serde::de::Error::missing_field("type")),
+        }
     }
 }

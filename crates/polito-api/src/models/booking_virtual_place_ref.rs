@@ -17,10 +17,24 @@ pub struct BookingVirtualPlaceRef {
     pub name: String,
     #[serde(rename = "url")]
     pub url: String,
+    #[serde(rename = "type")]
+    pub r#type: Type,
 }
 
 impl BookingVirtualPlaceRef {
-    pub fn new(name: String, url: String) -> BookingVirtualPlaceRef {
-        BookingVirtualPlaceRef { name, url }
+    pub fn new(name: String, url: String, r#type: Type) -> BookingVirtualPlaceRef {
+        BookingVirtualPlaceRef { name, url, r#type }
+    }
+}
+///
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
+pub enum Type {
+    #[serde(rename = "virtualPlace")]
+    VirtualPlace,
+}
+
+impl Default for Type {
+    fn default() -> Type {
+        Self::VirtualPlace
     }
 }

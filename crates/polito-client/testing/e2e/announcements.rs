@@ -9,7 +9,7 @@ use crate::setup::Setup;
 
 fn check(announcements: &[Announcement]) -> Result<()> {
     for announcement in announcements {
-        ensure!(!announcement.id().is_empty(), "announcement with empty id");
+        ensure!(!announcement.id.is_empty(), "announcement with empty id");
     }
     Ok(())
 }
@@ -18,7 +18,7 @@ fn check(announcements: &[Announcement]) -> Result<()> {
 pub async fn list_is_readable(setup: Setup) -> Result<()> {
     let list = setup.client.announcements().list().await.context("list")?;
     check(&list)?;
-    let unseen = list.iter().filter(|a| !a.is_seen()).count();
+    let unseen = list.iter().filter(|a| !a.seen).count();
     eprintln!("    {} announcements, {unseen} not seen", list.len());
     Ok(())
 }
@@ -31,7 +31,7 @@ pub async fn list_new_is_readable(setup: Setup) -> Result<()> {
         .await
         .context("list new")?;
     check(&list)?;
-    let seen = list.iter().filter(|a| a.is_seen()).count();
+    let seen = list.iter().filter(|a| a.seen).count();
     eprintln!("    {} new announcements, {seen} already seen", list.len());
     Ok(())
 }

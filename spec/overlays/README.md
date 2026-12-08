@@ -24,5 +24,12 @@ actions:
       nullable: true
 ```
 
+Every variant of a `oneOf` union with a `discriminator` should declare the discriminator property,
+as an enum, in its own `properties`. openapi-generator (7.28.0 or later) then implements
+`Serialize`/`Deserialize` for the union, passing the whole object, tag included, to the variant.
+When upstream omits it, the generator falls back to `#[serde(tag = "...")]`. Real payloads still
+deserialize, but the mock never sends an undeclared property. Declare it with an overlay, as
+`04-booking-place-ref-type.yaml` does.
+
 For generator-only issues (type or name mappings, normalizer rules) prefer options in
 `spec/codegen/rust.yml`. For the shape of the generated code use `spec/templates`.
