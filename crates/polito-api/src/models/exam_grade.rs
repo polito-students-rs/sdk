@@ -24,7 +24,7 @@ pub struct ExamGrade {
     #[serde(rename = "teacherId", deserialize_with = "Option::deserialize")]
     pub teacher_id: Option<i32>,
     /// Points for \"on-time\" exams - null the student is not eligible for on-time exams or the exam does not grant on-time points
-    #[serde(rename = "onTimeExamPoints", deserialize_with = "Option::deserialize")]
+    #[serde(rename = "onTimeExamPoints", skip_serializing_if = "Option::is_none")]
     pub on_time_exam_points: Option<f64>,
     #[serde(rename = "shortcode")]
     pub shortcode: String,
@@ -42,7 +42,6 @@ impl ExamGrade {
         grade: String,
         date: chrono::NaiveDate,
         teacher_id: Option<i32>,
-        on_time_exam_points: Option<f64>,
         shortcode: String,
         academic_year: i32,
         credits_count_towards_degree: bool,
@@ -53,7 +52,7 @@ impl ExamGrade {
             grade,
             date,
             teacher_id,
-            on_time_exam_points,
+            on_time_exam_points: None,
             shortcode,
             academic_year,
             credits_count_towards_degree,

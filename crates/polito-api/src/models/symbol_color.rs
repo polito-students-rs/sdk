@@ -11,18 +11,15 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-#[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
-pub struct SymbolColor {
-    /// Color used in light mode.
-    #[serde(rename = "light")]
-    pub light: String,
-    /// Color used in dark mode.
-    #[serde(rename = "dark")]
-    pub dark: String,
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum SymbolColor {
+    String(String),
+    ThemeColors(Box<models::ThemeColors>),
 }
 
-impl SymbolColor {
-    pub fn new(light: String, dark: String) -> SymbolColor {
-        SymbolColor { light, dark }
+impl Default for SymbolColor {
+    fn default() -> Self {
+        Self::String(Default::default())
     }
 }

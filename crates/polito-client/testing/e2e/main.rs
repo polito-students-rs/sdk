@@ -33,6 +33,7 @@ mod offering;
 mod people;
 mod service_link;
 mod setup;
+mod student;
 
 use std::env;
 use std::future::Future;
@@ -134,6 +135,56 @@ fn tests(run: &Option<(Handle, Setup)>) -> Vec<Trial> {
         async_test(
             "people::person_is_readable",
             people::person_is_readable,
+            run,
+        ),
+        async_test(
+            "student::career_is_readable",
+            student::career_is_readable,
+            run,
+        ),
+        async_test(
+            "student::grades_are_readable",
+            student::grades_are_readable,
+            run,
+        ),
+        async_test(
+            "student::provisional_grades_are_readable",
+            student::provisional_grades_are_readable,
+            run,
+        ),
+        async_test(
+            "student::deadlines_are_readable",
+            student::deadlines_are_readable,
+            run,
+        ),
+        async_test(
+            "student::deadlines_range_is_applied",
+            student::deadlines_range_is_applied,
+            run,
+        ),
+        async_test(
+            "student::guides_are_readable",
+            student::guides_are_readable,
+            run,
+        ),
+        async_test(
+            "student::unread_emails_is_readable",
+            student::unread_emails_is_readable,
+            run,
+        ),
+        async_test(
+            "student::messages_are_readable",
+            student::messages_are_readable,
+            run,
+        ),
+        async_test(
+            "student::notifications_are_readable",
+            student::notifications_are_readable,
+            run,
+        ),
+        async_test(
+            "student::notification_preferences_are_readable",
+            student::notification_preferences_are_readable,
             run,
         ),
         async_test("mfa::status_is_readable", mfa::status_is_readable, run),

@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Message {
     #[serde(rename = "id")]
-    pub id: f64,
+    pub id: i32,
     #[serde(rename = "title")]
     pub title: String,
     #[serde(rename = "message", deserialize_with = "Option::deserialize")]
@@ -22,7 +22,7 @@ pub struct Message {
     #[serde(rename = "type")]
     pub r#type: models::MessageType,
     #[serde(rename = "senderId", deserialize_with = "Option::deserialize")]
-    pub sender_id: Option<f64>,
+    pub sender_id: Option<i32>,
     #[serde(rename = "sentAt")]
     pub sent_at: chrono::DateTime<chrono::FixedOffset>,
     #[serde(rename = "isRead")]
@@ -31,11 +31,11 @@ pub struct Message {
 
 impl Message {
     pub fn new(
-        id: f64,
+        id: i32,
         title: String,
         message: Option<String>,
         r#type: models::MessageType,
-        sender_id: Option<f64>,
+        sender_id: Option<i32>,
         sent_at: chrono::DateTime<chrono::FixedOffset>,
         is_read: bool,
     ) -> Message {

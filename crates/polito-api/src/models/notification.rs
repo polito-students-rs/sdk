@@ -14,14 +14,14 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Notification {
     #[serde(rename = "id")]
-    pub id: f64,
+    pub id: i32,
     #[serde(rename = "title")]
     pub title: String,
     #[serde(rename = "message", deserialize_with = "Option::deserialize")]
     pub message: Option<String>,
     /// An array representing the hierarchical path to the object this notification is related to (replicates the navigation/modules structure)
     #[serde(rename = "scope", skip_serializing_if = "Option::is_none")]
-    pub scope: Option<Vec<String>>,
+    pub scope: Option<Vec<models::NotificationScopeInner>>,
     #[serde(rename = "sentAt")]
     pub sent_at: chrono::DateTime<chrono::FixedOffset>,
     #[serde(rename = "isRead")]
@@ -30,7 +30,7 @@ pub struct Notification {
 
 impl Notification {
     pub fn new(
-        id: f64,
+        id: i32,
         title: String,
         message: Option<String>,
         sent_at: chrono::DateTime<chrono::FixedOffset>,

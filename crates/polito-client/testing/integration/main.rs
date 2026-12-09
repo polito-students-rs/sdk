@@ -25,6 +25,7 @@ mod people;
 mod server;
 mod service_link;
 mod spec;
+mod student;
 
 use std::future::Future;
 
@@ -290,6 +291,67 @@ fn tests() -> Vec<Trial> {
         async_test(
             "people::sdk_random_payloads_deserialize",
             people::sdk_random_payloads_deserialize,
+        ),
+        async_test(
+            "student::sdk_career_maps_spec_example",
+            student::sdk_career_maps_spec_example,
+        ),
+        async_test(
+            "student::sdk_grades_map_spec_examples",
+            student::sdk_grades_map_spec_examples,
+        ),
+        async_test(
+            "student::sdk_provisional_grades_map_spec_examples",
+            student::sdk_provisional_grades_map_spec_examples,
+        ),
+        async_test(
+            "student::sdk_deadlines_map_spec_example",
+            student::sdk_deadlines_map_spec_example,
+        ),
+        async_test(
+            "student::sdk_deadlines_range_is_accepted",
+            student::sdk_deadlines_range_is_accepted,
+        ),
+        async_test(
+            "student::sdk_guides_map_spec_examples",
+            student::sdk_guides_map_spec_examples,
+        ),
+        async_test(
+            "student::sdk_unread_emails_map_spec_example",
+            student::sdk_unread_emails_map_spec_example,
+        ),
+        async_test(
+            "student::sdk_messages_map_spec_examples",
+            student::sdk_messages_map_spec_examples,
+        ),
+        async_test(
+            "student::sdk_notifications_map_spec_examples",
+            student::sdk_notifications_map_spec_examples,
+        ),
+        async_test(
+            "student::sdk_notification_preferences_map_spec_examples",
+            student::sdk_notification_preferences_map_spec_examples,
+        ),
+        async_test(
+            "student::sdk_listed_ids_are_accepted",
+            student::sdk_listed_ids_are_accepted,
+        ),
+        async_test(
+            "student::sdk_preferences_are_accepted",
+            student::sdk_preferences_are_accepted,
+        ),
+        async_test("student::sdk_requires_login", student::sdk_requires_login),
+        async_test(
+            "student::sdk_bad_request_is_rejected",
+            student::sdk_bad_request_is_rejected,
+        ),
+        async_test(
+            "student::sdk_server_error_is_reported",
+            student::sdk_server_error_is_reported,
+        ),
+        async_test(
+            "student::sdk_random_payloads_deserialize",
+            student::sdk_random_payloads_deserialize,
         ),
         async_test("auth::login_stores_session", auth::login_stores_session),
         async_test(

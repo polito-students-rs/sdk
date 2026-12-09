@@ -272,6 +272,8 @@ pub mod notification;
 pub use self::notification::Notification;
 pub mod notification_preferences;
 pub use self::notification_preferences::NotificationPreferences;
+pub mod notification_scope_inner;
+pub use self::notification_scope_inner::NotificationScopeInner;
 pub mod notifications_get_notification_preferences_200_response;
 pub use self::notifications_get_notification_preferences_200_response::NotificationsGetNotificationPreferences200Response;
 pub mod notifications_get_notifications_200_response;

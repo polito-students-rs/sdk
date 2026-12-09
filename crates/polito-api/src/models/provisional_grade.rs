@@ -14,9 +14,9 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ProvisionalGrade {
     #[serde(rename = "id")]
-    pub id: f64,
+    pub id: i32,
     #[serde(rename = "examId")]
-    pub exam_id: f64,
+    pub exam_id: i32,
     #[serde(rename = "courseShortcode")]
     pub course_shortcode: String,
     #[serde(rename = "courseName")]
@@ -53,8 +53,8 @@ pub struct ProvisionalGrade {
 
 impl ProvisionalGrade {
     pub fn new(
-        id: f64,
-        exam_id: f64,
+        id: i32,
+        exam_id: i32,
         course_shortcode: String,
         course_name: String,
         teacher_id: i32,

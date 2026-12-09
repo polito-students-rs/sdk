@@ -158,6 +158,7 @@ src/models/news_item_extra.rs
 src/models/news_item_overview.rs
 src/models/notification.rs
 src/models/notification_preferences.rs
+src/models/notification_scope_inner.rs
 src/models/notifications_get_notification_preferences_200_response.rs
 src/models/notifications_get_notifications_200_response.rs
 src/models/offering_class.rs

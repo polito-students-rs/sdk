@@ -261,6 +261,7 @@ Class | Method | HTTP request | Description
  - [NewsItemOverview](docs/NewsItemOverview.md)
  - [Notification](docs/Notification.md)
  - [NotificationPreferences](docs/NotificationPreferences.md)
+ - [NotificationScopeInner](docs/NotificationScopeInner.md)
  - [NotificationsGetNotificationPreferences200Response](docs/NotificationsGetNotificationPreferences200Response.md)
  - [NotificationsGetNotifications200Response](docs/NotificationsGetNotifications200Response.md)
  - [OfferingClass](docs/OfferingClass.md)
