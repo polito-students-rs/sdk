@@ -14,19 +14,19 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SurveyCourseRef {
     #[serde(rename = "id")]
-    pub id: f64,
-    #[serde(rename = "name")]
-    pub name: String,
-    #[serde(rename = "shortcode")]
-    pub shortcode: String,
+    pub id: i32,
+    #[serde(rename = "name", skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    #[serde(rename = "shortcode", skip_serializing_if = "Option::is_none")]
+    pub shortcode: Option<String>,
 }
 
 impl SurveyCourseRef {
-    pub fn new(id: f64, name: String, shortcode: String) -> SurveyCourseRef {
+    pub fn new(id: i32) -> SurveyCourseRef {
         SurveyCourseRef {
             id,
-            name,
-            shortcode,
+            name: None,
+            shortcode: None,
         }
     }
 }

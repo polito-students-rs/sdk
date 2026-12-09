@@ -15,6 +15,7 @@ pub mod news;
 pub mod offering;
 pub mod people;
 pub mod student;
+pub mod surveys;
 mod session;
 
 pub use client::{PolitoClient, PolitoClientBuilder};

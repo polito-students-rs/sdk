@@ -34,6 +34,7 @@ mod people;
 mod service_link;
 mod setup;
 mod student;
+mod surveys;
 
 use std::env;
 use std::future::Future;
@@ -185,6 +186,11 @@ fn tests(run: &Option<(Handle, Setup)>) -> Vec<Trial> {
         async_test(
             "student::notification_preferences_are_readable",
             student::notification_preferences_are_readable,
+            run,
+        ),
+        async_test(
+            "surveys::surveys_are_readable",
+            surveys::surveys_are_readable,
             run,
         ),
         async_test("mfa::status_is_readable", mfa::status_is_readable, run),

@@ -13,6 +13,7 @@ use polito_api::apis::news_api::{NewsApi, NewsApiClient};
 use polito_api::apis::offering_api::{OfferingApi, OfferingApiClient};
 use polito_api::apis::people_api::{PeopleApi, PeopleApiClient};
 use polito_api::apis::student_api::{StudentApi, StudentApiClient};
+use polito_api::apis::surveys_api::{SurveysApi, SurveysApiClient};
 use polito_api::models::{Client as AppInfo, Device, update_preferences_request::Language};
 
 use crate::announcements::Announcements;
@@ -30,6 +31,7 @@ use crate::offering::Offering;
 use crate::people::People;
 use crate::session::{Session, SessionStore};
 use crate::student::Student;
+use crate::surveys::Surveys;
 
 /// First server of the spec (production).
 const DEFAULT_BASE_PATH: &str = polito_api::spec::SERVERS[0].url;
@@ -56,6 +58,7 @@ pub struct PolitoClient {
     pub(crate) offering_api: Arc<dyn OfferingApi>,
     pub(crate) people_api: Arc<dyn PeopleApi>,
     pub(crate) student_api: Arc<dyn StudentApi>,
+    pub(crate) surveys_api: Arc<dyn SurveysApi>,
     pub(crate) app: Option<AppInfo>,
     pub(crate) device: Device,
     pub(crate) language: Option<Language>,
@@ -112,6 +115,10 @@ impl PolitoClient {
 
     pub fn student(&self) -> Student<'_> {
         Student::new(self)
+    }
+
+    pub fn surveys(&self) -> Surveys<'_> {
+        Surveys::new(self)
     }
 
     /// Current session, if logged in.
@@ -216,7 +223,8 @@ impl PolitoClientBuilder {
             news_api: Arc::new(NewsApiClient::new(Arc::clone(&configuration))),
             offering_api: Arc::new(OfferingApiClient::new(Arc::clone(&configuration))),
             people_api: Arc::new(PeopleApiClient::new(Arc::clone(&configuration))),
-            student_api: Arc::new(StudentApiClient::new(configuration)),
+            student_api: Arc::new(StudentApiClient::new(Arc::clone(&configuration))),
+            surveys_api: Arc::new(SurveysApiClient::new(configuration)),
             app: self.app,
             device: self.device.unwrap_or_else(default_device),
             language: self.language,

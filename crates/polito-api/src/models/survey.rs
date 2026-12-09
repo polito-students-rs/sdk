@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Survey {
     #[serde(rename = "id")]
-    pub id: f64,
+    pub id: String,
     #[serde(rename = "title")]
     pub title: String,
     #[serde(rename = "subtitle", deserialize_with = "Option::deserialize")]
@@ -23,10 +23,10 @@ pub struct Survey {
     pub category: Box<models::SurveyTaxonomy>,
     #[serde(rename = "type")]
     pub r#type: Box<models::SurveyTaxonomy>,
-    #[serde(rename = "period")]
-    pub period: f64,
+    #[serde(rename = "period", deserialize_with = "Option::deserialize")]
+    pub period: Option<i32>,
     #[serde(rename = "year")]
-    pub year: String,
+    pub year: i32,
     #[serde(rename = "isMandatory")]
     pub is_mandatory: bool,
     #[serde(rename = "isCompiled")]
@@ -50,13 +50,13 @@ pub struct Survey {
 
 impl Survey {
     pub fn new(
-        id: f64,
+        id: String,
         title: String,
         subtitle: Option<String>,
         category: models::SurveyTaxonomy,
         r#type: models::SurveyTaxonomy,
-        period: f64,
-        year: String,
+        period: Option<i32>,
+        year: i32,
         is_mandatory: bool,
         is_compiled: bool,
         compile_date: Option<chrono::DateTime<chrono::FixedOffset>>,

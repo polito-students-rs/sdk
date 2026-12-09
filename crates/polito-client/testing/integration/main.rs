@@ -26,6 +26,7 @@ mod server;
 mod service_link;
 mod spec;
 mod student;
+mod surveys;
 
 use std::future::Future;
 
@@ -352,6 +353,23 @@ fn tests() -> Vec<Trial> {
         async_test(
             "student::sdk_random_payloads_deserialize",
             student::sdk_random_payloads_deserialize,
+        ),
+        async_test(
+            "surveys::sdk_list_maps_spec_example",
+            surveys::sdk_list_maps_spec_example,
+        ),
+        async_test("surveys::sdk_requires_login", surveys::sdk_requires_login),
+        async_test(
+            "surveys::sdk_bad_request_is_rejected",
+            surveys::sdk_bad_request_is_rejected,
+        ),
+        async_test(
+            "surveys::sdk_server_error_is_reported",
+            surveys::sdk_server_error_is_reported,
+        ),
+        async_test(
+            "surveys::sdk_random_payloads_deserialize",
+            surveys::sdk_random_payloads_deserialize,
         ),
         async_test("auth::login_stores_session", auth::login_stores_session),
         async_test(
