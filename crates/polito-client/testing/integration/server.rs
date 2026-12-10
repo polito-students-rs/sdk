@@ -1,9 +1,9 @@
 //! Lifecycle of the Prism mock server used by the integration tests.
 //!
-//! Address comes from `MOCK_HOST` / `MOCK_PORT` (loaded from `.env.test` and
-//! `.env` at the workspace root, defaults `127.0.0.1:4010`). If something is
-//! already listening at that address (e.g. `just mock`),
-//! it is reused; otherwise Prism is started from the local `node_modules` and
+//! Address comes from `MOCK_HOST` / `MOCK_PORT` (loaded from
+//! `testing/integration/.env.test`, defaults `127.0.0.1:4010`). If something is
+//! already listening at that address (e.g. a Prism started by hand), it is
+//! reused; otherwise Prism is started from the local `node_modules` and
 //! stopped when the guard is dropped.
 //!
 //! Prism serves the spec with the overlays applied (`target/codegen/openapi.yaml`,

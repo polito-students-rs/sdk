@@ -15,13 +15,13 @@ check:
     cargo test
 
 [group("integration")]
-[doc("run the integration tests against the mock (mock started, or reused if `just mock` runs); args: `--list` or submodule(s), e.g. `announcements`")]
+[doc("run the integration tests against the mock (Prism started, or reused if already listening at MOCK_HOST:MOCK_PORT); args: `--list` or submodule(s), e.g. `announcements`")]
 integration *submodules:
     cargo xtask apply-overlays
     cargo test -p polito-client --test integration -- {{submodules}}
 
 [group("e2e")]
-[doc("run the end-to-end tests against the real API, read-only (prompts for credentials); args: `--list` or submodule(s), e.g. `service_link`")]
+[doc("run the end-to-end tests against the real API, read-only (credentials from testing/e2e/.env.test); args: `--list` or submodule(s), e.g. `service_link`")]
 e2e *submodules:
     cargo test -p polito-client --test e2e -- {{submodules}}
 

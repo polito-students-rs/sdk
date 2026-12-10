@@ -1,7 +1,7 @@
 //! Automated end-to-end tests against the real API, with a real account.
 //!
-//! Never part of `cargo test` (`test = false`). Run them with `just test-e2e`.
-//! Usual libtest arguments work, e.g. `just test-e2e service_link`.
+//! Never part of `cargo test` (`test = false`). Run them with `just e2e`.
+//! Usual libtest arguments work, e.g. `just e2e service_link`.
 //!
 //! The runner logs in once, runs the tests one at a time in registration
 //! order and always logs out at the end.

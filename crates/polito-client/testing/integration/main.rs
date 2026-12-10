@@ -2,9 +2,9 @@
 //! overlays applied (`target/codegen/openapi.yaml`).
 //!
 //! Custom runner (`harness = false`): starts the mock (or reuses one already
-//! running, e.g. `just mock`), runs the tests, then stops it. Runs with plain
-//! `cargo test`; `just test-integration` runs only this target. Usual libtest
-//! arguments work, e.g. `cargo test --test integration -- announcements`.
+//! listening at `MOCK_HOST:MOCK_PORT`), runs the tests, then stops it. Runs
+//! with plain `cargo test`; `just integration` runs only this target. Usual
+//! libtest arguments work, e.g. `just integration announcements`.
 //!
 //! To add a test, write an `async fn` in a module and register it in `tests()`.
 
