@@ -1,6 +1,6 @@
 [package]
 name = "polito-api"
-version = "0.1.0"
+version = "0.2.0"
 authors = ["OpenAPI Generator team and contributors"]
 description = "API bindings for the polito students API."
 license = "CC-BY-NC-4.0"
