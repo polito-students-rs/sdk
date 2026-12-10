@@ -1,6 +1,6 @@
 [package]
 name = "polito-client"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 description = "Unofficial async Rust SDK for the Politecnico di Torino students API."
 license = "CC-BY-NC-4.0"
