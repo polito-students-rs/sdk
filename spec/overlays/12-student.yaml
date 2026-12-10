@@ -1,0 +1,76 @@
+overlay: 1.0.0
+info:
+  title: Student fixes
+  version: 1.0.0
+actions:
+  - target: $.components.schemas.Message.properties.id
+    description: >-
+      an identifier declared as a number, while `/messages/{messageId}`
+      takes an integer
+    update:
+      type: integer
+  - target: $.components.schemas.Message.properties.senderId
+    description: >-
+      a person id declared as a number, while the ids pointing at people
+      (`PersonOverview.id`, `teacherId`) are integers
+    update:
+      type: integer
+  - target: $.components.schemas.Notification.properties.id
+    description: >-
+      an identifier declared as a number, while
+      `/notifications/{notificationId}` takes an integer
+    update:
+      type: integer
+  - target: $.components.schemas.ProvisionalGrade.properties.id
+    description: >-
+      an identifier declared as a number, while
+      `/provisional-grades/{provisionalGradeId}` takes an integer
+    update:
+      type: integer
+  - target: $.components.schemas.ProvisionalGrade.properties.examId
+    description: an exam id declared as a number, `Exam.id` is an integer
+    update:
+      type: integer
+  - target: $.components.schemas.Symbol.properties.color
+    description: >-
+      `anyOf` of a string and an object: the generator keeps only the
+      object, so a string color does not deserialize. The two never
+      overlap, so `oneOf` means the same and becomes an untagged enum
+    update:
+      oneOf:
+        - type: string
+        - $ref: '#/components/schemas/ThemeColors'
+  - target: $.components.schemas.Symbol.properties.color.anyOf
+    description: replaced by `oneOf` above
+    remove: true
+  - target: $.components.schemas.ExamGrade
+    description: >-
+      upstream omits `onTimeExamPoints`. Replaces the whole `required` list
+    update:
+      required:
+        - courseName
+        - credits
+        - grade
+        - date
+        - teacherId
+        - shortcode
+        - academicYear
+        - creditsCountTowardsDegree
+  - target: $.components.schemas.ExamGrade.properties.onTimeExamPoints
+    description: >-
+      missing and null both mean no on-time points: optional only, the
+      generator would turn optional and nullable into
+      `Option<Option<f64>>`, while `Option` accepts null too
+    update:
+      nullable: false
+  - target: $.components.schemas.Notification.properties.scope.items
+    description: replaced by the `items` below
+    remove: true
+  - target: $.components.schemas.Notification.properties.scope
+    description: >-
+      the path segments are declared as strings, but upstream sends ids as integers
+    update:
+      items:
+        oneOf:
+          - type: string
+          - type: integer

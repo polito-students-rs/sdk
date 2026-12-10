@@ -1,0 +1,39 @@
+overlay: 1.0.0
+info:
+  title: Surveys fixes
+  version: 1.0.0
+actions:
+  - target: $.components.schemas.Survey.properties.id
+    description: an identifier declared as a number, upstream sends a string (`"976"`)
+    update:
+      type: string
+      example: '1'
+  - target: $.components.schemas.Survey.properties.year
+    description: a year declared as a string, upstream sends an integer (`2027`)
+    update:
+      type: integer
+      example: 2024
+  - target: $.components.schemas.Survey.example
+    description: the example follows the types of `id` and `year`, or Prism rejects it
+    update:
+      id: '1'
+      year: 2024
+  - target: $.components.schemas.Survey.properties.period
+    description: >-
+      a teaching period declared as a number, the example is an integer.
+      Upstream returns null for some surveys
+    update:
+      type: integer
+      nullable: true
+  - target: $.components.schemas.SurveyCourseRef.properties.id
+    description: >-
+      a course id declared as a number, while `/courses/{courseId}` takes an
+      integer
+    update:
+      type: integer
+  - target: $.components.schemas.SurveyCourseRef
+    description: >-
+      upstream omits `name` and `shortcode`. Replaces the whole `required` list
+    update:
+      required:
+        - id

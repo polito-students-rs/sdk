@@ -1,0 +1,11 @@
+overlay: 1.0.0
+info:
+  title: Exam courseId nullable
+  version: 1.0.0
+actions:
+  - target: $.components.schemas.Exam.properties.courseId
+    description: >-
+      upstream returns null for some exams (seen after a career switch),
+      while the schema declares a plain number
+    update:
+      nullable: true

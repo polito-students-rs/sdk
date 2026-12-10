@@ -1,0 +1,22 @@
+overlay: 1.0.0
+info:
+  title: BookingTopic without booking settings
+  version: 1.0.0
+actions:
+  - target: $.components.schemas.BookingTopic
+    description: >-
+      Upstream topics with subtopics are containers. They carry only id,
+      title, description, isEnabled, subtopics and an undeclared `type` (e2e
+      `bookings::topics_match_spec`, 3/3 topics), while the schema inherits
+      every required booking setting of BookingTopicLeaf. The subtopics do
+      match BookingTopicLeaf. Replaces `allOf` (BookingTopicLeaf ->
+      BookingTopicOverview) and the whole `required` list.
+    update:
+      allOf:
+        - $ref: '#/components/schemas/BookingTopicOverview'
+      required:
+        - subtopics
+        - isEnabled
+      properties:
+        isEnabled:
+          type: boolean

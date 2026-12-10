@@ -3,6 +3,10 @@
 *.txt
 
 .env
+.env.test
 
-/design
-/ref
+/node_modules
+
+/build
+
+/bin

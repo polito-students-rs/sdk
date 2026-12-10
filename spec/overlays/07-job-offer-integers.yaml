@@ -1,0 +1,22 @@
+overlay: 1.0.0
+info:
+  title: Job offer integers
+  version: 1.0.1
+actions:
+  - target: $.components.schemas.JobOfferOverview.properties.id
+    description: >-
+      `/job-offers/{jobOfferId}` takes the id as an integer, the schema
+      declares a number. The client would need a float-to-int cast to pass an
+      id from the list to the detail. `JobOffer` inherits it through `allOf`
+    update:
+      type: integer
+  - target: $.components.schemas.JobOffer.properties.freePositions
+    description: a count of positions, declared as a number; upstream sends integers
+    update:
+      type: integer
+  - target: $.components.schemas.JobOfferOverview.properties.companyId
+    description: >-
+      an identifier declared as a number; upstream sends integers. `JobOffer`
+      inherits it through `allOf`
+    update:
+      type: integer

@@ -1,0 +1,50 @@
+overlay: 1.0.0
+info:
+  title: Offering fixes
+  version: 1.0.0
+actions:
+  - target: $.components.schemas.OfferingCourseStaff.properties.id
+    description: an identifier declared as a number, upstream sends integers
+    update:
+      type: integer
+  - target: $.components.schemas.OfferingCourseStaff.properties.courseId
+    description: an identifier declared as a number, `Lecture.courseId` is an integer
+    update:
+      type: integer
+  - target: $.components.schemas.Track.properties.id
+    description: an identifier declared as a number, the example is an integer
+    update:
+      type: integer
+  - target: $.components.schemas.Degree.properties.year
+    description: >-
+      a year declared as a number, `CourseStatistics.year` is an integer
+    update:
+      type: integer
+  - target: $.paths['/offering/courses/{courseShortcode}/statistics'].get.parameters[?@.name == 'teacherId'].schema
+    description: >-
+      a teacher id declared as a string, while `CourseStatistics.teachers`
+      returns `Teacher.id` as an integer: the client would need to format it
+    update:
+      type: integer
+  - target: $.components.schemas.CourseStatistics
+    description: >-
+      upstream omits `shortcode`. Replaces the whole `required` list
+    update:
+      required:
+        - year
+        - teacher
+        - totalEnrolled
+        - totalSucceeded
+        - totalFailed
+        - firstYear
+        - otherYears
+        - previousYearsToCompare
+        - years
+        - teachers
+  - target: $.paths['/offering/courses/{courseShortcode}/statistics'].get.parameters[?@.name == 'year'].schema
+    description: >-
+      a year declared as a string, while `CourseStatistics.years` returns the
+      available ones as integers (seen by e2e: `[2026]`). Degrees and courses
+      keep a string `year`: their `editions` are strings (`["2027", "2026"]`)
+    update:
+      type: integer
