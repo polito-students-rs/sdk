@@ -32,7 +32,7 @@ pub trait {{{classname}}}: Send + Sync {
     ### Multi response support
     }}{{#supportMultipleResponses}}ResponseContent<{{{operationIdCamelCase}}}Success>{{/supportMultipleResponses}}{{!
     ### Regular return type
-    }}{{^supportMultipleResponses}}{{^returnType}}(){{/returnType}}{{{returnType}}}{{/supportMultipleResponses}}{{!
+    }}{{^supportMultipleResponses}}{{^returnType}}(){{/returnType}}{{#isResponseFile}}Vec<u8>{{/isResponseFile}}{{^isResponseFile}}{{{returnType}}}{{/isResponseFile}}{{/supportMultipleResponses}}{{!
     ### Error Type
     }}, Error<{{{operationIdCamelCase}}}Error>>;
 {{/vendorExtensions.x-group-parameters}}
@@ -59,7 +59,7 @@ pub trait {{{classname}}}: Send + Sync {
     ### Multi response support
     }}{{#supportMultipleResponses}}ResponseContent<{{{operationIdCamelCase}}}Success>{{/supportMultipleResponses}}{{!
     ### Regular return type
-    }}{{^supportMultipleResponses}}{{^returnType}}(){{/returnType}}{{{returnType}}}{{/supportMultipleResponses}}{{!
+    }}{{^supportMultipleResponses}}{{^returnType}}(){{/returnType}}{{#isResponseFile}}Vec<u8>{{/isResponseFile}}{{^isResponseFile}}{{{returnType}}}{{/isResponseFile}}{{/supportMultipleResponses}}{{!
     ### Error Type
     }}, Error<{{{operationIdCamelCase}}}Error>>;
 {{/vendorExtensions.x-group-parameters}}
@@ -132,7 +132,7 @@ impl {{classname}} for {{classname}}Client {
     ### Multi response support
     }}{{#supportMultipleResponses}}ResponseContent<{{{operationIdCamelCase}}}Success>{{/supportMultipleResponses}}{{!
     ### Regular return type
-    }}{{^supportMultipleResponses}}{{^returnType}}(){{/returnType}}{{{returnType}}}{{/supportMultipleResponses}}{{!
+    }}{{^supportMultipleResponses}}{{^returnType}}(){{/returnType}}{{#isResponseFile}}Vec<u8>{{/isResponseFile}}{{^isResponseFile}}{{{returnType}}}{{/isResponseFile}}{{/supportMultipleResponses}}{{!
     ### Error Type
     }}, Error<{{{operationIdCamelCase}}}Error>> {
         {{#allParams}}{{#-first}}
@@ -167,7 +167,7 @@ impl {{classname}} for {{classname}}Client {
     ### Multi response support
     }}{{#supportMultipleResponses}}ResponseContent<{{{operationIdCamelCase}}}Success>{{/supportMultipleResponses}}{{!
     ### Regular return type
-    }}{{^supportMultipleResponses}}{{^returnType}}(){{/returnType}}{{{returnType}}}{{/supportMultipleResponses}}{{!
+    }}{{^supportMultipleResponses}}{{^returnType}}(){{/returnType}}{{#isResponseFile}}Vec<u8>{{/isResponseFile}}{{^isResponseFile}}{{{returnType}}}{{/isResponseFile}}{{/supportMultipleResponses}}{{!
     ### Regular return type
     }}, Error<{{{operationIdCamelCase}}}Error>> {
     {{/vendorExtensions.x-group-parameters}}
@@ -403,22 +403,28 @@ impl {{classname}} for {{classname}}Client {
         {{#formParams}}
         {{#isFile}}
         {{#required}}
-        let file_bytes = std::fs::read(&{{{paramName}}})?;
+        let file_bytes = tokio::fs::read(&{{{paramName}}}).await?;
         let file_name = {{{paramName}}}
             .file_name()
             .map(|n| n.to_string_lossy().to_string())
             .unwrap_or_default();
-        let file_part = reqwest::multipart::Part::bytes(file_bytes).file_name(file_name);
+        let file_mime = mime_guess::from_path(&{{{paramName}}}).first_or_octet_stream();
+        let file_part = reqwest::multipart::Part::bytes(file_bytes)
+            .file_name(file_name)
+            .mime_str(file_mime.as_ref())?;
         local_var_form = local_var_form.part("{{{baseName}}}", file_part);
         {{/required}}
         {{^required}}
         if let Some(ref path) = {{{paramName}}} {
-            let file_bytes = std::fs::read(&path)?;
+            let file_bytes = tokio::fs::read(&path).await?;
             let file_name = path
                 .file_name()
                 .map(|n| n.to_string_lossy().to_string())
                 .unwrap_or_default();
-            let file_part = reqwest::multipart::Part::bytes(file_bytes).file_name(file_name);
+            let file_mime = mime_guess::from_path(path).first_or_octet_stream();
+            let file_part = reqwest::multipart::Part::bytes(file_bytes)
+                .file_name(file_name)
+                .mime_str(file_mime.as_ref())?;
             local_var_form = local_var_form.part("{{{baseName}}}", file_part);
         }
         {{/required}}
@@ -499,6 +505,17 @@ impl {{classname}} for {{classname}}Client {
         let local_var_resp = local_var_client.execute(local_var_req).await?;
 
         let local_var_status = local_var_resp.status();
+        {{#isResponseFile}}
+        if !local_var_status.is_client_error() && !local_var_status.is_server_error() {
+            Ok(local_var_resp.bytes().await?.to_vec())
+        } else {
+            let local_var_content = local_var_resp.text().await?;
+            let local_var_entity: Option<{{{operationIdCamelCase}}}Error> = serde_json::from_str(&local_var_content).ok();
+            let local_var_error = ResponseContent { status: local_var_status, content: local_var_content, entity: local_var_entity };
+            Err(Error::ResponseError(local_var_error))
+        }
+        {{/isResponseFile}}
+        {{^isResponseFile}}
         {{^supportMultipleResponses}}
         {{#returnType}}
         let local_var_content_type = local_var_resp
@@ -544,6 +561,7 @@ impl {{classname}} for {{classname}}Client {
             let local_var_error = ResponseContent { status: local_var_status, content: local_var_content, entity: local_var_entity };
             Err(Error::ResponseError(local_var_error))
         }
+        {{/isResponseFile}}
     }
 
     {{/operation}}

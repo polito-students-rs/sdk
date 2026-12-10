@@ -171,6 +171,8 @@ Class | Method | HTTP request | Description
  - [CourseModule](docs/CourseModule.md)
  - [CourseModuleEdition](docs/CourseModuleEdition.md)
  - [CourseModuleOverview](docs/CourseModuleOverview.md)
+ - [CourseModuleTeachingPeriod](docs/CourseModuleTeachingPeriod.md)
+ - [CourseModuleYear](docs/CourseModuleYear.md)
  - [CourseNotices](docs/CourseNotices.md)
  - [CourseOverview](docs/CourseOverview.md)
  - [CoursePreferencesRequest](docs/CoursePreferencesRequest.md)

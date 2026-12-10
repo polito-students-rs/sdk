@@ -4,6 +4,7 @@ use polito_api::apis::announcements_api::{AnnouncementsApi, AnnouncementsApiClie
 use polito_api::apis::auth_api::{AuthApi, AuthApiClient};
 use polito_api::apis::bookings_api::{BookingsApi, BookingsApiClient};
 use polito_api::apis::configuration::Configuration;
+use polito_api::apis::courses_api::{CoursesApi, CoursesApiClient};
 use polito_api::apis::esc_api::{EscApi, EscApiClient};
 use polito_api::apis::event_admissions_api::{EventAdmissionsApi, EventAdmissionsApiClient};
 use polito_api::apis::exams_api::{ExamsApi, ExamsApiClient};
@@ -19,6 +20,7 @@ use polito_api::models::{Client as AppInfo, Device, update_preferences_request::
 use crate::announcements::Announcements;
 use crate::auth::Auth;
 use crate::bookings::Bookings;
+use crate::courses::Courses;
 use crate::error::{ApiError, Result};
 use crate::esc::Esc;
 use crate::event_admission::EventAdmissions;
@@ -49,6 +51,7 @@ pub struct PolitoClient {
     pub(crate) auth_api: Arc<dyn AuthApi>,
     pub(crate) announcements_api: Arc<dyn AnnouncementsApi>,
     pub(crate) bookings_api: Arc<dyn BookingsApi>,
+    pub(crate) courses_api: Arc<dyn CoursesApi>,
     pub(crate) esc_api: Arc<dyn EscApi>,
     pub(crate) event_admissions_api: Arc<dyn EventAdmissionsApi>,
     pub(crate) exams_api: Arc<dyn ExamsApi>,
@@ -79,6 +82,10 @@ impl PolitoClient {
 
     pub fn bookings(&self) -> Bookings<'_> {
         Bookings::new(self)
+    }
+
+    pub fn courses(&self) -> Courses<'_> {
+        Courses::new(self)
     }
 
     pub fn esc(&self) -> Esc<'_> {
@@ -213,6 +220,7 @@ impl PolitoClientBuilder {
             auth_api: Arc::new(AuthApiClient::new(Arc::clone(&configuration))),
             announcements_api: Arc::new(AnnouncementsApiClient::new(Arc::clone(&configuration))),
             bookings_api: Arc::new(BookingsApiClient::new(Arc::clone(&configuration))),
+            courses_api: Arc::new(CoursesApiClient::new(Arc::clone(&configuration))),
             esc_api: Arc::new(EscApiClient::new(Arc::clone(&configuration))),
             event_admissions_api: Arc::new(EventAdmissionsApiClient::new(Arc::clone(
                 &configuration,

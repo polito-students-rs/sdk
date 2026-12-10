@@ -67,6 +67,8 @@ src/models/course_hours.rs
 src/models/course_module.rs
 src/models/course_module_edition.rs
 src/models/course_module_overview.rs
+src/models/course_module_teaching_period.rs
+src/models/course_module_year.rs
 src/models/course_notices.rs
 src/models/course_overview.rs
 src/models/course_preferences_request.rs

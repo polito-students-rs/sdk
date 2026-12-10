@@ -4,6 +4,7 @@ pub mod announcements;
 pub mod auth;
 pub mod bookings;
 mod client;
+pub mod courses;
 mod error;
 pub mod esc;
 pub mod event_admission;
@@ -14,9 +15,9 @@ mod middleware;
 pub mod news;
 pub mod offering;
 pub mod people;
+mod session;
 pub mod student;
 pub mod surveys;
-mod session;
 
 pub use client::{PolitoClient, PolitoClientBuilder};
 pub use error::{ApiError, Result};

@@ -16,11 +16,11 @@ pub struct CourseAllOfStaff {
     #[serde(rename = "role")]
     pub role: String,
     #[serde(rename = "id")]
-    pub id: f64,
+    pub id: i32,
 }
 
 impl CourseAllOfStaff {
-    pub fn new(role: String, id: f64) -> CourseAllOfStaff {
+    pub fn new(role: String, id: i32) -> CourseAllOfStaff {
         CourseAllOfStaff { role, id }
     }
 }

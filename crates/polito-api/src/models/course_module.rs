@@ -20,26 +20,25 @@ pub struct CourseModule {
     pub shortcode: String,
     #[serde(rename = "name")]
     pub name: String,
-    /// The semester(s) this course belongs to
-    #[serde(rename = "teachingPeriod")]
-    pub teaching_period: String,
     #[serde(rename = "teacherId", deserialize_with = "Option::deserialize")]
     pub teacher_id: Option<i32>,
-    #[serde(rename = "teacherName", deserialize_with = "Option::deserialize")]
+    #[serde(rename = "teacherName", skip_serializing_if = "Option::is_none")]
     pub teacher_name: Option<String>,
-    #[serde(rename = "isOverBooking")]
-    pub is_over_booking: bool,
+    #[serde(rename = "isOverBooking", skip_serializing_if = "Option::is_none")]
+    pub is_over_booking: Option<bool>,
     /// Defines the course type and whether the course page should be opened when no instructor is assigned to the course.
-    #[serde(rename = "category")]
-    pub category: String,
+    #[serde(rename = "category", skip_serializing_if = "Option::is_none")]
+    pub category: Option<String>,
     /// Type of enrollment of the user for this course
-    #[serde(rename = "enrollmentRole")]
-    pub enrollment_role: models::CourseEnrollmentRole,
-    #[serde(rename = "year")]
-    pub year: String,
+    #[serde(rename = "enrollmentRole", skip_serializing_if = "Option::is_none")]
+    pub enrollment_role: Option<models::CourseEnrollmentRole>,
     /// Custom icon, color and label (acronym) chosen by the user for this course. `null` if never set
     #[serde(rename = "style", deserialize_with = "Option::deserialize")]
     pub style: Option<Box<models::Symbol>>,
+    #[serde(rename = "teachingPeriod")]
+    pub teaching_period: Box<models::CourseModuleTeachingPeriod>,
+    #[serde(rename = "year")]
+    pub year: Box<models::CourseModuleYear>,
 }
 
 impl CourseModule {
@@ -47,31 +46,27 @@ impl CourseModule {
         id: Option<i32>,
         shortcode: String,
         name: String,
-        teaching_period: String,
         teacher_id: Option<i32>,
-        teacher_name: Option<String>,
-        is_over_booking: bool,
-        category: String,
-        enrollment_role: models::CourseEnrollmentRole,
-        year: String,
         style: Option<models::Symbol>,
+        teaching_period: models::CourseModuleTeachingPeriod,
+        year: models::CourseModuleYear,
     ) -> CourseModule {
         CourseModule {
             id,
             shortcode,
             name,
-            teaching_period,
             teacher_id,
-            teacher_name,
-            is_over_booking,
-            category,
-            enrollment_role,
-            year,
+            teacher_name: None,
+            is_over_booking: None,
+            category: None,
+            enrollment_role: None,
             style: if let Some(x) = style {
                 Some(Box::new(x))
             } else {
                 None
             },
+            teaching_period: Box::new(teaching_period),
+            year: Box::new(year),
         }
     }
 }

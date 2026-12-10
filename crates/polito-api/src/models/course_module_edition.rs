@@ -14,15 +14,19 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CourseModuleEdition {
     #[serde(rename = "year")]
-    pub year: String,
-    #[serde(rename = "name")]
-    pub name: String,
+    pub year: i32,
+    #[serde(rename = "name", skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
     #[serde(rename = "id")]
     pub id: i32,
 }
 
 impl CourseModuleEdition {
-    pub fn new(year: String, name: String, id: i32) -> CourseModuleEdition {
-        CourseModuleEdition { year, name, id }
+    pub fn new(year: i32, id: i32) -> CourseModuleEdition {
+        CourseModuleEdition {
+            year,
+            name: None,
+            id,
+        }
     }
 }

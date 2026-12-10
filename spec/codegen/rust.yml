@@ -10,6 +10,7 @@ additionalProperties:
   packageName: "polito-api"
   topLevelApiClient: "true"
   supportMiddleware: "true"
+  useSerdePathToError: "true"
   packageDescription: "API bindings for the polito students API."
 openapiGeneratorIgnoreList:
   - .travis.yml

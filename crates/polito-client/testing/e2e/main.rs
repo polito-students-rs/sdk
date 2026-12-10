@@ -21,6 +21,7 @@
 mod announcements;
 mod auth;
 mod bookings;
+mod courses;
 mod esc;
 mod event_admission;
 mod exams;
@@ -186,6 +187,17 @@ fn tests(run: &Option<(Handle, Setup)>) -> Vec<Trial> {
         async_test(
             "student::notification_preferences_are_readable",
             student::notification_preferences_are_readable,
+            run,
+        ),
+        async_test("courses::list_is_readable", courses::list_is_readable, run),
+        async_test(
+            "courses::content_is_readable",
+            courses::content_is_readable,
+            run,
+        ),
+        async_test(
+            "courses::download_is_readable",
+            courses::download_is_readable,
             run,
         ),
         async_test(

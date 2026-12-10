@@ -66,7 +66,7 @@ pub trait TicketsApi: Send + Sync {
         &self,
         ticket_id: i32,
         attachment_id: i32,
-    ) -> Result<std::path::PathBuf, Error<TicketsGetTicketAttachmentError>>;
+    ) -> Result<Vec<u8>, Error<TicketsGetTicketAttachmentError>>;
 
     /// GET /student/tickets/{ticketId}/replies/{replyId}/attachments/{attachmentId}
     ///
@@ -76,7 +76,7 @@ pub trait TicketsApi: Send + Sync {
         ticket_id: i32,
         reply_id: i32,
         attachment_id: i32,
-    ) -> Result<std::path::PathBuf, Error<TicketsGetTicketReplyAttachmentError>>;
+    ) -> Result<Vec<u8>, Error<TicketsGetTicketReplyAttachmentError>>;
 
     /// GET /student/tickets
     ///
@@ -185,7 +185,7 @@ impl TicketsApi for TicketsApiClient {
 
         if !local_var_status.is_client_error() && !local_var_status.is_server_error() {
             match local_var_content_type {
-                ContentType::Json => serde_json::from_str(&local_var_content).map_err(Error::from),
+                ContentType::Json => serde_path_to_error::deserialize(&mut serde_json::Deserializer::from_str(&local_var_content)).map_err(Error::from),
                 ContentType::Text => return Err(Error::from(serde_json::Error::custom("Received `text/plain` content type response that cannot be converted to `models::TicketFaqsSearchTicketFaqs200Response`"))),
                 ContentType::Unsupported(local_var_unknown_type) => return Err(Error::from(serde_json::Error::custom(format!("Received `{local_var_unknown_type}` content type response that cannot be converted to `models::TicketFaqsSearchTicketFaqs200Response`")))),
             }
@@ -240,7 +240,7 @@ impl TicketsApi for TicketsApiClient {
 
         if !local_var_status.is_client_error() && !local_var_status.is_server_error() {
             match local_var_content_type {
-                ContentType::Json => serde_json::from_str(&local_var_content).map_err(Error::from),
+                ContentType::Json => serde_path_to_error::deserialize(&mut serde_json::Deserializer::from_str(&local_var_content)).map_err(Error::from),
                 ContentType::Text => return Err(Error::from(serde_json::Error::custom("Received `text/plain` content type response that cannot be converted to `models::TicketTopicsGetTicketTopics200Response`"))),
                 ContentType::Unsupported(local_var_unknown_type) => return Err(Error::from(serde_json::Error::custom(format!("Received `{local_var_unknown_type}` content type response that cannot be converted to `models::TicketTopicsGetTicketTopics200Response`")))),
             }
@@ -283,12 +283,15 @@ impl TicketsApi for TicketsApiClient {
         local_var_form = local_var_form.text("message", message.to_string());
         local_var_form = local_var_form.text("subtopicId", subtopic_id.to_string());
         if let Some(ref path) = attachment {
-            let file_bytes = std::fs::read(&path)?;
+            let file_bytes = tokio::fs::read(&path).await?;
             let file_name = path
                 .file_name()
                 .map(|n| n.to_string_lossy().to_string())
                 .unwrap_or_default();
-            let file_part = reqwest::multipart::Part::bytes(file_bytes).file_name(file_name);
+            let file_mime = mime_guess::from_path(path).first_or_octet_stream();
+            let file_part = reqwest::multipart::Part::bytes(file_bytes)
+                .file_name(file_name)
+                .mime_str(file_mime.as_ref())?;
             local_var_form = local_var_form.part("attachment", file_part);
         }
         local_var_req_builder = local_var_req_builder.multipart(local_var_form);
@@ -307,7 +310,7 @@ impl TicketsApi for TicketsApiClient {
 
         if !local_var_status.is_client_error() && !local_var_status.is_server_error() {
             match local_var_content_type {
-                ContentType::Json => serde_json::from_str(&local_var_content).map_err(Error::from),
+                ContentType::Json => serde_path_to_error::deserialize(&mut serde_json::Deserializer::from_str(&local_var_content)).map_err(Error::from),
                 ContentType::Text => return Err(Error::from(serde_json::Error::custom("Received `text/plain` content type response that cannot be converted to `models::TicketsCreateTicket200Response`"))),
                 ContentType::Unsupported(local_var_unknown_type) => return Err(Error::from(serde_json::Error::custom(format!("Received `{local_var_unknown_type}` content type response that cannot be converted to `models::TicketsCreateTicket200Response`")))),
             }
@@ -361,7 +364,7 @@ impl TicketsApi for TicketsApiClient {
 
         if !local_var_status.is_client_error() && !local_var_status.is_server_error() {
             match local_var_content_type {
-                ContentType::Json => serde_json::from_str(&local_var_content).map_err(Error::from),
+                ContentType::Json => serde_path_to_error::deserialize(&mut serde_json::Deserializer::from_str(&local_var_content)).map_err(Error::from),
                 ContentType::Text => return Err(Error::from(serde_json::Error::custom("Received `text/plain` content type response that cannot be converted to `models::TicketsGetTicket200Response`"))),
                 ContentType::Unsupported(local_var_unknown_type) => return Err(Error::from(serde_json::Error::custom(format!("Received `{local_var_unknown_type}` content type response that cannot be converted to `models::TicketsGetTicket200Response`")))),
             }
@@ -381,7 +384,7 @@ impl TicketsApi for TicketsApiClient {
         &self,
         ticket_id: i32,
         attachment_id: i32,
-    ) -> Result<std::path::PathBuf, Error<TicketsGetTicketAttachmentError>> {
+    ) -> Result<Vec<u8>, Error<TicketsGetTicketAttachmentError>> {
         let local_var_configuration = &self.configuration;
 
         let local_var_client = &local_var_configuration.client;
@@ -407,21 +410,10 @@ impl TicketsApi for TicketsApiClient {
         let local_var_resp = local_var_client.execute(local_var_req).await?;
 
         let local_var_status = local_var_resp.status();
-        let local_var_content_type = local_var_resp
-            .headers()
-            .get("content-type")
-            .and_then(|v| v.to_str().ok())
-            .unwrap_or("application/octet-stream");
-        let local_var_content_type = super::ContentType::from(local_var_content_type);
-        let local_var_content = local_var_resp.text().await?;
-
         if !local_var_status.is_client_error() && !local_var_status.is_server_error() {
-            match local_var_content_type {
-                ContentType::Json => serde_json::from_str(&local_var_content).map_err(Error::from),
-                ContentType::Text => return Err(Error::from(serde_json::Error::custom("Received `text/plain` content type response that cannot be converted to `std::path::PathBuf`"))),
-                ContentType::Unsupported(local_var_unknown_type) => return Err(Error::from(serde_json::Error::custom(format!("Received `{local_var_unknown_type}` content type response that cannot be converted to `std::path::PathBuf`")))),
-            }
+            Ok(local_var_resp.bytes().await?.to_vec())
         } else {
+            let local_var_content = local_var_resp.text().await?;
             let local_var_entity: Option<TicketsGetTicketAttachmentError> =
                 serde_json::from_str(&local_var_content).ok();
             let local_var_error = ResponseContent {
@@ -438,7 +430,7 @@ impl TicketsApi for TicketsApiClient {
         ticket_id: i32,
         reply_id: i32,
         attachment_id: i32,
-    ) -> Result<std::path::PathBuf, Error<TicketsGetTicketReplyAttachmentError>> {
+    ) -> Result<Vec<u8>, Error<TicketsGetTicketReplyAttachmentError>> {
         let local_var_configuration = &self.configuration;
 
         let local_var_client = &local_var_configuration.client;
@@ -465,21 +457,10 @@ impl TicketsApi for TicketsApiClient {
         let local_var_resp = local_var_client.execute(local_var_req).await?;
 
         let local_var_status = local_var_resp.status();
-        let local_var_content_type = local_var_resp
-            .headers()
-            .get("content-type")
-            .and_then(|v| v.to_str().ok())
-            .unwrap_or("application/octet-stream");
-        let local_var_content_type = super::ContentType::from(local_var_content_type);
-        let local_var_content = local_var_resp.text().await?;
-
         if !local_var_status.is_client_error() && !local_var_status.is_server_error() {
-            match local_var_content_type {
-                ContentType::Json => serde_json::from_str(&local_var_content).map_err(Error::from),
-                ContentType::Text => return Err(Error::from(serde_json::Error::custom("Received `text/plain` content type response that cannot be converted to `std::path::PathBuf`"))),
-                ContentType::Unsupported(local_var_unknown_type) => return Err(Error::from(serde_json::Error::custom(format!("Received `{local_var_unknown_type}` content type response that cannot be converted to `std::path::PathBuf`")))),
-            }
+            Ok(local_var_resp.bytes().await?.to_vec())
         } else {
+            let local_var_content = local_var_resp.text().await?;
             let local_var_entity: Option<TicketsGetTicketReplyAttachmentError> =
                 serde_json::from_str(&local_var_content).ok();
             let local_var_error = ResponseContent {
@@ -524,7 +505,7 @@ impl TicketsApi for TicketsApiClient {
 
         if !local_var_status.is_client_error() && !local_var_status.is_server_error() {
             match local_var_content_type {
-                ContentType::Json => serde_json::from_str(&local_var_content).map_err(Error::from),
+                ContentType::Json => serde_path_to_error::deserialize(&mut serde_json::Deserializer::from_str(&local_var_content)).map_err(Error::from),
                 ContentType::Text => return Err(Error::from(serde_json::Error::custom("Received `text/plain` content type response that cannot be converted to `models::TicketsGetTickets200Response`"))),
                 ContentType::Unsupported(local_var_unknown_type) => return Err(Error::from(serde_json::Error::custom(format!("Received `{local_var_unknown_type}` content type response that cannot be converted to `models::TicketsGetTickets200Response`")))),
             }
@@ -702,12 +683,15 @@ impl TicketsApi for TicketsApiClient {
         let mut local_var_form = reqwest::multipart::Form::new();
         local_var_form = local_var_form.text("message", message.to_string());
         if let Some(ref path) = attachment {
-            let file_bytes = std::fs::read(&path)?;
+            let file_bytes = tokio::fs::read(&path).await?;
             let file_name = path
                 .file_name()
                 .map(|n| n.to_string_lossy().to_string())
                 .unwrap_or_default();
-            let file_part = reqwest::multipart::Part::bytes(file_bytes).file_name(file_name);
+            let file_mime = mime_guess::from_path(path).first_or_octet_stream();
+            let file_part = reqwest::multipart::Part::bytes(file_bytes)
+                .file_name(file_name)
+                .mime_str(file_mime.as_ref())?;
             local_var_form = local_var_form.part("attachment", file_part);
         }
         local_var_req_builder = local_var_req_builder.multipart(local_var_form);

@@ -107,6 +107,8 @@ rustls = ["reqwest/rustls"]
 {{#reqwestTrait}}
 async-trait = "^0.1"
 percent-encoding = "^2.3"
+tokio = { version = "^1", features = ["fs"] }
+mime_guess = "^2"
 reqwest = { version = "^0.13", default-features = false, features = ["json", "multipart", "stream", "query", "form"] }
 {{#supportMiddleware}}
 reqwest-middleware = { version = "^0.5", features = ["json", "multipart", "query", "form"] }

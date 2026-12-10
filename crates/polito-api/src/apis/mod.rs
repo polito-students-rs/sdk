@@ -42,6 +42,14 @@ impl<T: fmt::Debug> error::Error for Error<T> {
     }
 }
 
+impl<T> From<serde_path_to_error::Error<serde_json::Error>> for Error<T> {
+    fn from(e: serde_path_to_error::Error<serde_json::Error>) -> Self {
+        Error::Serde(<serde_json::Error as serde::de::Error>::custom(
+            e.to_string(),
+        ))
+    }
+}
+
 impl<T> From<reqwest::Error> for Error<T> {
     fn from(e: reqwest::Error) -> Self {
         Error::Reqwest(e)

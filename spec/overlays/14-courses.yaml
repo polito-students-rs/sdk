@@ -1,0 +1,116 @@
+overlay: 1.0.0
+info:
+  title: Courses fixes
+  version: 1.0.0
+actions:
+  - target: $.paths['/courses/{courseId}/files/{fileId}'].get.responses['200'].content
+    description: >-
+      the endpoint downloads a file (PDF, zip...), the spec declares a JSON
+      body without schema.
+    update:
+      application/octet-stream:
+        schema:
+          type: string
+          format: binary
+  - target: $.paths['/courses/{courseId}/files/{fileId}'].get.responses['200'].content['application/json']
+    description: replaced by `application/octet-stream` above
+    remove: true
+  - target: $.components.schemas.Course.properties.staff.items.properties.id
+    description: >-
+      a person id declared as a number, while the ids pointing at people
+      (`PersonOverview.id`, `teacherId`) are integers
+    update:
+      type: integer
+  - target: $.components.schemas.CourseModule.properties.teachingPeriod
+    description: >-
+      declared as a string (example `2-2`), upstream sends an integer in the
+      list (`1`) and a string in the detail (`1-1`), seen by e2e. Removed and
+      added back below as `oneOf`: an overlay cannot remove the `type` alone
+    remove: true
+  - target: $.components.schemas.CourseModule.properties
+    description: >-
+      `teachingPeriod` as integer or string, an untagged enum.
+      `CourseOverview` and `Course` inherit it through `allOf`
+    update:
+      teachingPeriod:
+        description: The semester(s) this course belongs to
+        oneOf:
+          - type: integer
+          - type: string
+        example: 1
+  - target: $.components.schemas.CourseModule.properties.year
+    description: >-
+      declared as a string (example `2022`), upstream sends an integer in the
+      list (`2027`) and a string in the detail (`"2027"`), seen by e2e.
+      Removed and added back below as `oneOf`, as `teachingPeriod`
+    remove: true
+  - target: $.components.schemas.CourseModule.properties
+    description: >-
+      `year` as integer or string, an untagged enum. `CourseOverview` and
+      `Course` inherit it through `allOf`
+    update:
+      year:
+        oneOf:
+          - type: integer
+          - type: string
+        example: 2022
+  - target: $.components.schemas.CourseOverview
+    description: >-
+      upstream omits `modules` (seen by e2e). Replaces the whole `required`
+      list: keep it in sync with upstream
+    update:
+      required:
+        - cfu
+  - target: $.components.schemas.CourseOverview.properties.modules
+    description: >-
+      optional is enough: nullable and optional together generate a double
+      `Option`, while a plain `Option` accepts both a missing key and null
+    update:
+      nullable: false
+  - target: $.components.schemas.CourseModuleEdition.properties.year
+    description: >-
+      declared as a string (example `2021`), upstream sends an integer (seen
+      by e2e: `2026`). The example follows, as for `CourseModule.year`
+    update:
+      type: integer
+      example: 2021
+  - target: $.components.schemas.CourseModuleOverview.properties.previousEditions
+    description: the example holds `CourseModuleEdition`s, `year` follows
+    update:
+      example:
+        - id: 244577
+          name: Fisica I
+          year: 2021
+  - target: $.components.schemas.Course.properties.vcPreviousYears
+    description: the example holds `CourseModuleEdition`s, `year` follows
+    update:
+      example:
+        - id: 244577
+          name: Fisica I
+          year: 2021
+  - target: $.components.schemas.CourseModuleEdition
+    description: >-
+      upstream omits `name` in `Course.vcPreviousYears` (seen by e2e), the
+      list's `previousEditions` carry it. Replaces the whole `required` list:
+      keep it in sync with upstream
+    update:
+      required:
+        - year
+        - id
+  - target: $.components.schemas.CourseModule
+    description: >-
+      upstream omits `teacherName`, `isOverBooking`, `category` and
+      `enrollmentRole` in the course detail (seen by e2e). Replaces the whole
+      `required` list: keep it in sync with upstream
+    update:
+      required:
+        - id
+        - shortcode
+        - name
+        - teachingPeriod
+        - teacherId
+        - year
+        - style
+  - target: $.components.schemas.CourseModule.properties.teacherName
+    update:
+      nullable: false
