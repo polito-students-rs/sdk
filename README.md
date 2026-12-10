@@ -234,6 +234,6 @@ API groups generated in `polito-api` but not yet wrapped by `polito-client`:
 
 - [ ] `places`: sites, buildings, places, free rooms, departments
 - [ ] `tickets`: support tickets, ticket topics and FAQs
-- [ ] `courses`: course details, files, notices, assignments, video lectures, virtual
+- [x] `courses`: course details, files, notices, assignments, video lectures, virtual
   classrooms
 - [ ] `emergencies`: emergency information
