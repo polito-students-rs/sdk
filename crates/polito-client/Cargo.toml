@@ -2,9 +2,13 @@
 name = "polito-client"
 version = "0.1.0"
 edition = "2024"
+description = "Unofficial async Rust SDK for the Politecnico di Torino students API."
+license = "CC-BY-NC-4.0"
+repository = "https://github.com/polito-students-rs/sdk"
+readme = "../../README.md"
 
 [dependencies]
-polito-api = { path = "../polito-api" }
+polito-api = { path = "../polito-api", version = "0.1.0" }
 thiserror = "2.0.18"
 reqwest = { version = "0.13", features = ["json"] }
 tokio = { version = "1", features = ["full"] }

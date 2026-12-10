@@ -23,7 +23,7 @@ generated, and a hand-written layer on top turns them into an ergonomic API.
 │   ├── codegen/          # openapi-generator configuration
 │   └── templates/        # mustache templates overriding the generator defaults
 ├── dev/                  # platform-specific just recipes and setup scripts
-├── .github/workflows/    # CI (weekly upstream spec sync)
+├── .github/workflows/    # CI (weekly upstream spec sync, crates.io release)
 └── justfile              # entry point for every dev workflow
 ```
 
@@ -39,11 +39,13 @@ generated, and a hand-written layer on top turns them into an ergonomic API.
   per API area (`client.news()`, `client.exams()`, `client.auth()`, ...). Models are
   re-exported straight from `polito-api`. A wrapper type is written only when it needs data
   the generated model lacks.
-- **`xtask`**: small CLI that `just` calls for the codegen pipeline:
-  - `cargo xtask sync-version` renders `target/codegen/*.yml` from `spec/codegen`, setting
-    the `polito-api` version to the `polito-client` one;
+- **`xtask`**: small CLI that `just` calls for the codegen pipeline and releases:
+  - `cargo xtask sync-version` renders `target/codegen/*.yml` from `spec/codegen`, keeping
+    the `polito-api` version found in `crates/polito-api/Cargo.toml`;
   - `cargo xtask apply-overlays` applies `spec/overlays/*.yaml` to `spec/openapi.yaml` and
-    writes `target/codegen/openapi.yaml`.
+    writes `target/codegen/openapi.yaml`;
+  - `cargo xtask release <api|client> <major|minor|fix>` bumps the version of one crate,
+    then commits, tags and pushes (see [Release](#release)).
 
 ### Usage
 
@@ -94,7 +96,6 @@ Available recipes:
     check
     clean
     deps
-    publish-check
 
     [ci]
     spec-sync               # test ci pipelines locally
@@ -107,6 +108,10 @@ Available recipes:
 
     [integration]
     integration *submodules # run the integration tests against the mock (Prism started, or reused if already listening at MOCK_HOST:MOCK_PORT); args: `--list` or submodule(s), e.g. `announcements`
+
+    [release]
+    publish-check           # package and verify polito-api + polito-client as crates.io would, without uploading
+    release crate bump      # release one crate (api | client) bumping its version (major | minor | fix): commit, tag <crate>-vX.Y.Z and push, the tag triggers the publish workflow
 ```
 
 ### Code generation pipeline
@@ -157,7 +162,8 @@ details, including how to handle `oneOf` unions with a discriminator.
 ### Templates and generator config
 
 - `spec/codegen/rust.yml` is the main generator config (rendered by `xtask`, so
-  `{{package_version}}` is filled in). `spec/codegen/shared/common.yml` holds the shared
+  `{{package_version}}` is filled in). `crateLicense` sets the `license` of polito-api's
+  `Cargo.toml` (an SPDX id, as crates.io requires) in place of the spec's `info.license.name`. `spec/codegen/shared/common.yml` holds the shared
   settings such as extra supporting files, ignore list, and docs/tests turned off.
 - `spec/templates/` only holds the templates that differ from openapi-generator's built-in
   ones. Any file placed there replaces the default with the same name:
@@ -227,6 +233,40 @@ ignored.
 
 `just spec-sync` runs the same workflow locally through `act`. It previews the diff and
 opens no PR.
+
+### Release
+
+Three versions, independent of each other:
+
+| Version | Lives in | Changed by |
+| --- | --- | --- |
+| upstream spec | `info.version` in `spec/openapi.yaml` | upstream, through the weekly spec sync |
+| `polito-api` | `crates/polito-api/Cargo.toml` | `just release api <bump>` |
+| `polito-client` | `crates/polito-client/Cargo.toml` | `just release client <bump>` |
+
+`just codegen` rewrites the whole `polito-api/Cargo.toml`. Without a `packageVersion` the
+generator would fall back to the spec version and reset the crate to it. `cargo xtask
+sync-version` reads the current `polito-api` version and passes it as `packageVersion`, so a
+regeneration keeps it.
+
+To release, run `just release <api|client> <major|minor|fix>`. It:
+
+1. checks that tracked files are committed, the branch has an upstream and the tag is free
+2. runs `cargo publish --dry-run` for the crate
+3. bumps the crate version. For `api` it also updates the `polito-api` version that
+   `polito-client` requires
+4. commits `release: <crate> X.Y.Z`, tags `<crate>-vX.Y.Z` and pushes both
+
+The tag triggers `.github/workflows/release.yml`, which checks that the tag matches the crate
+version and publishes that crate only. It needs the `CARGO_REGISTRY_TOKEN` repository secret.
+
+`polito-client` is verified against `polito-api` **from crates.io**. When the client needs
+bindings that are not published yet, release `api` first, then `client`:
+
+```
+just release api minor      # polito-api 0.1.0 -> 0.2.0, tag polito-api-v0.2.0
+just release client fix     # polito-client 0.1.0 -> 0.1.1, tag polito-client-v0.1.1
+```
 
 ## TODO
 

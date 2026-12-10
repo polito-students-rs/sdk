@@ -1,5 +1,6 @@
 pub mod cli;
 pub mod overlay;
+pub mod release;
 pub mod sync_version;
 
 use anyhow::Result;

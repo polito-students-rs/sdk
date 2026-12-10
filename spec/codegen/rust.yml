@@ -12,6 +12,8 @@ additionalProperties:
   supportMiddleware: "true"
   useSerdePathToError: "true"
   packageDescription: "API bindings for the polito students API."
+  repositoryUrl: "https://github.com/polito-students-rs/sdk"
+  crateLicense: "CC-BY-NC-4.0"
 openapiGeneratorIgnoreList:
   - .travis.yml
   - git_push.sh

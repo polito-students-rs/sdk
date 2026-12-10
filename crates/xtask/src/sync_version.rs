@@ -1,3 +1,4 @@
+use crate::release::API_MANIFEST;
 use anyhow::{Result, anyhow};
 use askama::Template;
 use cargo_toml::Manifest;
@@ -11,8 +12,8 @@ struct RustGeneratorTemplate<'a> {
     package_version: &'a str,
 }
 
-fn retrieve_polito_client_version() -> Result<String> {
-    let cargo_toml_path = Path::new("crates").join("polito-client").join("Cargo.toml");
+fn retrieve_polito_api_version() -> Result<String> {
+    let cargo_toml_path = Path::new(API_MANIFEST);
     if !cargo_toml_path.exists() {
         return Err(anyhow!(
             "{} does not exist",
@@ -35,9 +36,9 @@ pub fn render_rust_gen_config() -> Result<()> {
         fs::remove_dir_all(&out_dir)?;
     }
     copy::copy_directory(shared_dir, &out_dir)?;
-    let polito_client_version = retrieve_polito_client_version()?;
+    let polito_api_version = retrieve_polito_api_version()?;
     let content = RustGeneratorTemplate {
-        package_version: polito_client_version.as_str(),
+        package_version: polito_api_version.as_str(),
     }
     .render()?;
     fs::write(out_dir.join("rust.yml"), content)?;

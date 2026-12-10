@@ -25,9 +25,15 @@ integration *submodules:
 e2e *submodules:
     cargo test -p polito-client --test e2e -- {{submodules}}
 
+[group("release")]
+[doc("package and verify polito-api + polito-client locally")]
 publish-check:
-    cargo package --list
-    cargo publish --dry-run
+    cargo publish --dry-run -p polito-api -p polito-client
+
+[group("release")]
+[doc("release one crate (api | client) bumping its version (major | minor | fix)")]
+release crate bump: publish-check
+    cargo xtask release {{crate}} {{bump}}
 
 build: check
     cargo build -r

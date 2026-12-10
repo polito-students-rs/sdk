@@ -15,6 +15,10 @@ description = "{{{.}}}"
 description = "{{{.}}}"
 {{/appDescription}}
 {{/packageDescription}}
+{{#crateLicense}}
+license = "{{.}}"
+{{/crateLicense}}
+{{^crateLicense}}
 {{#licenseInfo}}
 license = "{{.}}"
 {{/licenseInfo}}
@@ -22,6 +26,7 @@ license = "{{.}}"
 # Override this license by providing a License Object in the OpenAPI.
 license = "Unlicense"
 {{/licenseInfo}}
+{{/crateLicense}}
 edition = "2021"
 {{#publishRustRegistry}}
 publish = ["{{.}}"]
