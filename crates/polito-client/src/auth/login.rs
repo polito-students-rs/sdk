@@ -1,11 +1,13 @@
 use std::fmt;
 
-use polito_api::models::{
-    LoginCredentialsBasic, LoginCredentialsSso, LoginRequest, SwitchCareerRequest,
+use polito_api_auth::models::{
+    Identity, LoginCredentialsBasic, LoginCredentialsSso, LoginRequest, SwitchCareerRequest,
     UpdatePreferencesRequest, login_credentials_basic, login_credentials_sso,
+    update_preferences_request,
 };
 
 use super::Auth;
+use crate::Language;
 use crate::error::{ApiError, Result};
 use crate::session::Session;
 
@@ -86,7 +88,7 @@ impl Auth<'_> {
         Ok(self.store(*response.data))
     }
 
-    fn store(&self, identity: polito_api::models::Identity) -> Session {
+    fn store(&self, identity: Identity) -> Session {
         let session = Session::from_identity(identity);
         self.client.session.set(session.clone());
         session
@@ -96,7 +98,7 @@ impl Auth<'_> {
         let client = self.client.app.clone().map(Box::new);
         let device = Box::new(self.client.device.clone());
         let preferences = Box::new(UpdatePreferencesRequest {
-            language: self.client.language,
+            language: self.client.language.map(auth_language),
         });
 
         match credentials {
@@ -119,5 +121,14 @@ impl Auth<'_> {
                 login_type: login_credentials_sso::LoginType::Sso,
             })),
         }
+    }
+}
+
+/// The auth and the students crates both have a `Language`: the SDK exposes the
+/// latter, also used by the device preferences.
+fn auth_language(language: Language) -> update_preferences_request::Language {
+    match language {
+        Language::It => update_preferences_request::Language::It,
+        Language::En => update_preferences_request::Language::En,
     }
 }

@@ -256,7 +256,7 @@ fn main() {
 
 async fn login() -> Result<Setup> {
     load_dotenv()?;
-    let base_url = polito_api::spec::SERVERS[0].url.to_owned();
+    let base_url = polito_api_students::spec::SERVERS[0].url.to_owned();
     eprintln!("e2e: running against {base_url}");
 
     let username =

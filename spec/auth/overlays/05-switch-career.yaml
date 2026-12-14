@@ -1,0 +1,67 @@
+overlay: 1.0.0
+info:
+  title: Career switch
+  version: 1.0.0
+actions:
+  - target: $.paths
+    description: >-
+      upstream declares it in the students spec only, with its own copy of
+      `Identity`, `Client` and `Device`. Declared here it shares them with the
+      login. Copy of upstream (`spec/students/openapi.yaml`, where
+      `spec/students/overlays/01-switch-career-removed.yaml` removes it), except
+      for the tag and the operationId: keep it in sync
+    update:
+      /auth/switch-career:
+        post:
+          operationId: Auth_switchCareer
+          summary: Switch career | Cambia carriera
+          parameters: []
+          responses:
+            '200':
+              description: The request has succeeded.
+              content:
+                application/json:
+                  schema:
+                    type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Identity'
+                    required:
+                      - data
+            '400':
+              description: The server could not understand the request due to invalid syntax.
+              content:
+                application/json:
+                  schema:
+                    $ref: '#/components/schemas/ErrorResponse'
+            '500':
+              description: Server error
+              content:
+                application/json:
+                  schema:
+                    $ref: '#/components/schemas/ErrorResponse'
+          tags:
+            - Auth
+          requestBody:
+            required: true
+            content:
+              application/json:
+                schema:
+                  $ref: '#/components/schemas/SwitchCareerRequest'
+  - target: $.components.schemas
+    description: body of `/auth/switch-career`, copied from upstream too
+    update:
+      SwitchCareerRequest:
+        type: object
+        required:
+          - username
+        properties:
+          username:
+            type: string
+            example: s290683
+          client:
+            $ref: '#/components/schemas/Client'
+          device:
+            $ref: '#/components/schemas/Device'
+        example:
+          username: s290683

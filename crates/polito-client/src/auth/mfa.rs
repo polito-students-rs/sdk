@@ -19,12 +19,12 @@ use crate::PolitoClient;
 use crate::auth::Auth;
 use crate::error::{ApiError, Result};
 
-use polito_api::apis::{self, auth_api::MfaFetchChallengeError};
-use polito_api::models::mfa_status_response::Status;
-use polito_api::models::{
+use polito_api_auth::apis::{self, auth_api::MfaFetchChallengeError};
+use polito_api_auth::models::mfa_status_response::Status;
+use polito_api_auth::models::{
     EnrolMfaRequest, MfaChallenge, MfaStatusResponse, MfaStatusResponseDetails,
 };
-use polito_api::models::{MfaFetchChallenge200Response, ValidateMfaRequest};
+use polito_api_auth::models::{MfaFetchChallenge200Response, ValidateMfaRequest};
 
 /// Login request waiting for approval, from [`Mfa::pending_challenge`].
 #[derive(Debug, Clone, PartialEq, Eq)]

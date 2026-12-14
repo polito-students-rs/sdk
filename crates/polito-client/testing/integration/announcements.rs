@@ -1,4 +1,4 @@
-use polito_api::apis::{
+use polito_api_students::apis::{
     Error,
     announcements_api::{AnnouncementsApi, AnnouncementsApiClient},
 };

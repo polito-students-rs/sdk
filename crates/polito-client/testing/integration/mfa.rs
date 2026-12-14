@@ -1,7 +1,7 @@
 //! MFA against the mock.
 
 use chrono::{TimeDelta, Utc};
-use polito_api::models::{MfaChallenge, MfaEnrolMfa201ResponseData};
+use polito_api_auth::models::{MfaChallenge, MfaEnrolMfa201ResponseData};
 use polito_client::auth::{Credentials, MfaKey};
 use polito_client::{ApiError, PolitoClient};
 

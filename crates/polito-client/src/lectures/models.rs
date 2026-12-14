@@ -1,1 +1,1 @@
-pub use polito_api::models::{Lecture, PlaceRef, RelatedVirtualClassroom};
+pub use polito_api_students::models::{Lecture, PlaceRef, RelatedVirtualClassroom};

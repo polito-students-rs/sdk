@@ -1,1 +1,1 @@
-pub use polito_api::models::{Survey, SurveyCourseRef, SurveyTaxonomy};
+pub use polito_api_students::models::{Survey, SurveyCourseRef, SurveyTaxonomy};

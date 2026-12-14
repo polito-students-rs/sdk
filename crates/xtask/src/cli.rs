@@ -14,9 +14,11 @@ pub struct Cli {
 
 #[derive(Subcommand, Debug)]
 enum Commands {
-    /// Render target/codegen/*.yml from spec/codegen with the current polito-api version
+    /// Render target/codegen/<api>.yml from spec/<api>/codegen with the current version of each
+    /// polito-api-* crate
     SyncVersion,
-    /// Apply spec/overlays/*.yaml to spec/openapi.yaml into target/codegen/openapi.yaml
+    /// Apply spec/<api>/overlays/*.yaml to spec/<api>/openapi.yaml into
+    /// target/codegen/<api>/openapi.yaml, for every API
     ApplyOverlays,
     /// Bump the version of one crate, then commit, tag `<crate>-vX.Y.Z` and push
     Release {

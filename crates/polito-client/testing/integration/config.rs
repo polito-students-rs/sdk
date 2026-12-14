@@ -7,7 +7,7 @@
 
 use std::sync::{Arc, OnceLock};
 
-use polito_api::apis::configuration::Configuration;
+use polito_api_students::apis::configuration::Configuration;
 use reqwest::header::{HeaderMap, HeaderValue};
 
 static BASE_URL: OnceLock<String> = OnceLock::new();

@@ -1,0 +1,14 @@
+overlay: 1.0.0
+info:
+  title: IdentityType as a plain string
+  version: 1.0.0
+actions:
+  - target: $.components.schemas.IdentityType
+    description: >-
+      The generator makes an empty struct of it, so no identity deserializes and the login fails.
+      Any string is valid, as the description says
+    update:
+      type: string
+  - target: $.components.schemas.IdentityType.anyOf
+    description: replaced by `type` above
+    remove: true

@@ -1,6 +1,6 @@
-//! Applies OpenAPI Overlay 1.0 documents (`spec/overlays/*.yaml`) to the pristine
-//! upstream spec (`spec/openapi.yaml`), writing the patched spec used by the generator
-//! to `target/codegen/openapi.yaml`.
+//! For every API, applies its OpenAPI Overlay 1.0 documents (`spec/<api>/overlays/*.yaml`) to
+//! the pristine upstream spec (`spec/<api>/openapi.yaml`), writing the patched spec used by the
+//! generator to `target/codegen/<api>/openapi.yaml`.
 //!
 //! Semantics follow <https://spec.openapis.org/overlay/v1.0.0.html>:
 //! - overlay files are applied in file-name order, actions sequentially, each on the
@@ -9,16 +9,13 @@
 //!   replaced), `update` on an array appends the value as a new entry;
 //! - `remove: true` removes the selected node from its parent (and ignores `update`).
 
+use crate::api::Api;
 use anyhow::{Context, Result, anyhow, bail};
 use serde::Deserialize;
 use serde_json::{Map, Value};
 use serde_json_path::{JsonPath, PathElement};
 use std::fs;
 use std::path::{Path, PathBuf};
-
-const SPEC_PATH: &str = "spec/openapi.yaml";
-const OVERLAYS_DIR: &str = "spec/overlays";
-const OUTPUT_PATH: &str = "target/codegen/openapi.yaml";
 
 #[derive(Debug, Deserialize)]
 struct Overlay {
@@ -49,12 +46,20 @@ enum Segment {
 }
 
 pub fn apply_overlays() -> Result<()> {
-    let spec_src =
-        fs::read_to_string(SPEC_PATH).with_context(|| format!("cannot read {SPEC_PATH}"))?;
-    let mut doc: Value =
-        serde_norway::from_str(&spec_src).with_context(|| format!("cannot parse {SPEC_PATH}"))?;
+    for api in Api::ALL {
+        apply_api_overlays(api).with_context(|| format!("api `{}`", api.name()))?;
+    }
+    Ok(())
+}
 
-    let files = overlay_files(Path::new(OVERLAYS_DIR))?;
+fn apply_api_overlays(api: Api) -> Result<()> {
+    let spec = api.spec_dir().join("openapi.yaml");
+    let spec_src =
+        fs::read_to_string(&spec).with_context(|| format!("cannot read {}", spec.display()))?;
+    let mut doc: Value = serde_norway::from_str(&spec_src)
+        .with_context(|| format!("cannot parse {}", spec.display()))?;
+
+    let files = overlay_files(&api.spec_dir().join("overlays"))?;
     let mut total_actions = 0;
     for file in &files {
         let src =
@@ -65,16 +70,17 @@ pub fn apply_overlays() -> Result<()> {
             .with_context(|| format!("overlay {} failed", file.display()))?;
     }
 
-    let out = Path::new(OUTPUT_PATH);
-    if let Some(parent) = out.parent() {
-        fs::create_dir_all(parent)?;
-    }
+    let out_dir = api.codegen_dir();
+    fs::create_dir_all(&out_dir).with_context(|| format!("cannot create {}", out_dir.display()))?;
+    let out = out_dir.join("openapi.yaml");
     let rendered = serde_norway::to_string(&doc).context("cannot serialize patched spec")?;
-    fs::write(out, rendered).with_context(|| format!("cannot write {OUTPUT_PATH}"))?;
+    fs::write(&out, rendered).with_context(|| format!("cannot write {}", out.display()))?;
     println!(
-        "applied {} overlay(s), {} action(s): {SPEC_PATH} -> {OUTPUT_PATH}",
+        "applied {} overlay(s), {} action(s): {} -> {}",
         files.len(),
-        total_actions
+        total_actions,
+        spec.display(),
+        out.display()
     );
     Ok(())
 }

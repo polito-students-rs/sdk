@@ -1,0 +1,10 @@
+overlay: 1.0.0
+info:
+  title: Schemas of the auth API
+  version: 1.0.0
+actions:
+  - target: $.components.schemas['SwitchCareerRequest', 'Identity', 'IdentityType', 'Client', 'ClientVersionRequest', 'Device', 'FcmRegistrationRequest']
+    description: >-
+      unused here without `/auth/switch-career`, and already in the auth spec:
+      left here, `polito-api-students` would duplicate their types
+    remove: true
