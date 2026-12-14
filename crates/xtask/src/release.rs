@@ -59,7 +59,7 @@ pub enum Bump {
     Fix,
 }
 
-pub fn release(krate: Crate, bump: Bump, push: bool) -> Result<()> {
+pub fn release(krate: Crate, bump: Option<Bump>, push: bool) -> Result<()> {
     ensure_clean_worktree()?;
     if push {
         ensure_upstream()?;
@@ -69,13 +69,23 @@ pub fn release(krate: Crate, bump: Bump, push: bool) -> Result<()> {
     let path = krate.manifest();
     let mut manifest = read_manifest(path)?;
     let current = package_version(&manifest, path)?;
-    let next = bump_version(&current, bump)?;
+    let next = match bump {
+        Some(bump) => bump_version(&current, bump)?,
+        None => current.clone(),
+    };
     let tag = format!("{name}-v{next}");
     ensure_tag_free(&tag)?;
+    let remote = if push { Some(push_remote()?) } else { None };
+    if let Some(remote) = &remote {
+        ensure_remote_tag_free(remote, &tag)?;
+    }
     // package and verify as crates.io would, before touching anything: polito-client is
     // built against the polito-api-* versions it requires, which must already be published
     run("cargo", &["publish", "--dry-run", "-p", name])?;
-    println!("releasing {name} {current} -> {next}");
+    match bump {
+        Some(_) => println!("releasing {name} {current} -> {next}"),
+        None => println!("releasing {name} {next}, version unchanged"),
+    }
 
     let next_str = next.to_string();
     manifest["package"]["version"] = value(next_str.as_str());
@@ -93,16 +103,20 @@ pub fn release(krate: Crate, bump: Bump, push: bool) -> Result<()> {
     // refresh the workspace entries of Cargo.lock so the release commit is consistent
     run("cargo", &["update", "--workspace"])?;
 
-    let message = format!("release: {name} {next}");
-    run("git", &["commit", "-am", &message])?;
+    // without a bump the manifests may already be up to date: the tag goes on the current commit
+    if !tracked_changes()?.is_empty() {
+        let message = format!("release: {name} {next}");
+        run("git", &["commit", "-am", &message])?;
+    }
     run("git", &["tag", &tag])?;
 
-    if push {
+    if let Some(remote) = &remote {
         run("git", &["push"])?;
-        run("git", &["push", "--tags"])?;
+        // only this tag, the one checked above: `--tags` would push every local one
+        run("git", &["push", remote, &format!("refs/tags/{tag}")])?;
         println!("pushed {tag}: the release workflow publishes it to crates.io");
     } else {
-        println!("created commit and tag {tag} locally; push with `git push && git push --tags`");
+        println!("created tag {tag} locally; push the branch, then the tag");
     }
     Ok(())
 }
@@ -165,9 +179,15 @@ fn set_api_requirement(client: &mut DocumentMut, krate: &str, version: &str) -> 
     Ok(true)
 }
 
-fn ensure_clean_worktree() -> Result<()> {
+/// `git status` of the tracked files, empty if none changed.
+fn tracked_changes() -> Result<String> {
     let status = output("git", &["status", "--porcelain", "--untracked-files=no"])?;
-    if !status.trim().is_empty() {
+    Ok(status.trim_end().to_owned())
+}
+
+fn ensure_clean_worktree() -> Result<()> {
+    let status = tracked_changes()?;
+    if !status.is_empty() {
         bail!("uncommitted changes to tracked files, commit or stash them first:\n{status}");
     }
     Ok(())
@@ -185,7 +205,30 @@ fn ensure_upstream() -> Result<()> {
 fn ensure_tag_free(tag: &str) -> Result<()> {
     let existing = output("git", &["tag", "--list", tag])?;
     if !existing.trim().is_empty() {
-        bail!("tag {tag} already exists");
+        bail!("tag {tag} already exists locally");
+    }
+    Ok(())
+}
+
+/// Remote `git push` sends the current branch to.
+fn push_remote() -> Result<String> {
+    let branch = output("git", &["rev-parse", "--symbolic-full-name", "HEAD"])?;
+    let remote = output(
+        "git",
+        &["for-each-ref", "--format=%(push:remotename)", branch.trim()],
+    )?;
+    match remote.trim() {
+        "" => bail!("cannot tell which remote the current branch is pushed to"),
+        remote => Ok(remote.to_owned()),
+    }
+}
+
+/// Asks the server: a tag pushed from another clone may be missing here.
+fn ensure_remote_tag_free(remote: &str, tag: &str) -> Result<()> {
+    let existing = output("git", &["ls-remote", remote, &format!("refs/tags/{tag}")])
+        .with_context(|| format!("cannot check the tags of remote `{remote}`"))?;
+    if !existing.trim().is_empty() {
+        bail!("tag {tag} already exists on remote `{remote}`, bump the version");
     }
     Ok(())
 }
@@ -294,5 +337,35 @@ mod tests {
             Some(false)
         );
         assert!(doc["dependencies"].get("polito-api-places").is_none());
+    }
+
+    #[test]
+    fn remote_tags_are_checked_by_exact_name() {
+        let dir = std::env::temp_dir().join(format!("xtask-remote-tags-{}", std::process::id()));
+        let path = dir.to_str().expect("utf-8 temp dir");
+        let git = |args: &[&str]| {
+            let identity = ["-c", "user.name=test", "-c", "user.email=test@localhost"];
+            output("git", &[&["-C", path], &identity[..], args].concat()).expect("git runs");
+        };
+        output("git", &["init", "--quiet", path]).expect("git init");
+        git(&[
+            "commit",
+            "--quiet",
+            "--allow-empty",
+            "--no-gpg-sign",
+            "-m",
+            "x",
+        ]);
+        git(&["tag", "--no-sign", "polito-client-v0.1.0"]);
+
+        let taken = ensure_remote_tag_free(path, "polito-client-v0.1.0");
+        let free = ensure_remote_tag_free(path, "polito-client-v0.1");
+        fs::remove_dir_all(&dir).expect("cleanup");
+        let unreachable = ensure_remote_tag_free(path, "polito-client-v0.2.0");
+
+        let message = format!("{:#}", taken.expect_err("the tag exists"));
+        assert!(message.contains("already exists on remote"), "{message}");
+        assert!(free.is_ok(), "{free:?}");
+        assert!(unreachable.is_err(), "an unreachable remote must not pass");
     }
 }

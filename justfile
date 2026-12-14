@@ -32,8 +32,8 @@ publish-check: _clean-packaged
     cargo publish --dry-run -p polito-api-auth -p polito-api-students -p polito-api-places -p polito-client
 
 [group("release")]
-[doc("release one crate (api-auth | api-students | api-places | client) bumping its version (major | minor | fix)")]
-release crate bump: publish-check
+[doc("release one crate (api-auth | api-students | api-places | client) bumping its version (major | minor | fix), or at its current version if no bump is given")]
+release crate bump="": publish-check
     cargo xtask release {{crate}} {{bump}}
 
 build: check

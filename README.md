@@ -50,8 +50,8 @@ generated, and a hand-written layer on top turns them into an ergonomic API.
     keeping the version found in `crates/polito-api-<api>/Cargo.toml`;
   - `cargo xtask apply-overlays` applies `spec/<api>/overlays/*.yaml` to
     `spec/<api>/openapi.yaml` and writes `target/codegen/<api>/openapi.yaml`;
-  - `cargo xtask release <api-auth|api-students|api-places|client> <major|minor|fix>` bumps the version of one crate,
-    then commits, tags and pushes (see [Release](#release)).
+  - `cargo xtask release <api-auth|api-students|api-places|client> [major|minor|fix]` bumps the
+    version of one crate (or keeps it, without a bump), then commits, tags and pushes (see [Release](#release)).
 
 ### Usage
 
@@ -117,7 +117,7 @@ Available recipes:
 
     [release]
     publish-check           # package and verify the polito-api-* crates + polito-client locally
-    release crate bump      # release one crate (api-auth | api-students | api-places | client) bumping its version (major | minor | fix)
+    release crate bump=""   # release one crate (api-auth | api-students | api-places | client) bumping its version (major | minor | fix), or at its current version if no bump is given
 ```
 
 ### Code generation pipeline
@@ -259,13 +259,16 @@ generator would fall back to the spec version and reset the crate to it. `cargo 
 sync-version` reads the current version of each crate and passes it as `packageVersion`, so a
 regeneration keeps it.
 
-To release, run `just release <api-auth|api-students|api-places|client> <major|minor|fix>`. It:
+To release, run `just release <api-auth|api-students|api-places|client> [major|minor|fix]`. It:
 
-1. checks that tracked files are committed, the branch has an upstream and the tag is free
+1. checks that tracked files are committed, the branch has an upstream and the tag is free, both
+   locally and on the remote
 2. runs `cargo publish --dry-run` for the crate
-3. bumps the crate version. For an `api-*` crate it also updates the version that
+3. bumps the crate version, or keeps the current one without a bump (e.g. the first release of a
+   crate). For an `api-*` crate it also updates the version that
    `polito-client` requires, if the client depends on it (not yet for `polito-api-places`)
-4. commits `release: <crate> X.Y.Z`, tags `<crate>-vX.Y.Z` and pushes both
+4. commits `release: <crate> X.Y.Z` if anything changed, tags `<crate>-vX.Y.Z` and pushes the
+   branch and that tag
 
 The tag triggers `.github/workflows/release.yml`, which checks that the tag matches the crate
 version and publishes that crate only. It needs the `CARGO_REGISTRY_TOKEN` repository secret.
@@ -274,7 +277,7 @@ version and publishes that crate only. It needs the `CARGO_REGISTRY_TOKEN` repos
 needs bindings that are not published yet, release those crates first, then `client`:
 
 ```
-just release api-auth minor      # polito-api-auth 0.1.0 -> 0.2.0, tag polito-api-auth-v0.2.0
+just release api-auth            # polito-api-auth 0.1.0, tag polito-api-auth-v0.1.0
 just release api-students minor  # polito-api-students 0.2.0 -> 0.3.0, tag polito-api-students-v0.3.0
 just release client fix          # polito-client 0.2.0 -> 0.2.1, tag polito-client-v0.2.1
 ```

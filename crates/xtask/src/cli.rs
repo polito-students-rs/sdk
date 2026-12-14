@@ -20,14 +20,14 @@ enum Commands {
     /// Apply spec/<api>/overlays/*.yaml to spec/<api>/openapi.yaml into
     /// target/codegen/<api>/openapi.yaml, for every API
     ApplyOverlays,
-    /// Bump the version of one crate, then commit, tag `<crate>-vX.Y.Z` and push
+    /// Release one crate: bump its version if asked to, then commit, tag `<crate>-vX.Y.Z` and push
     Release {
         /// crate to release
         #[arg(value_enum, ignore_case = true, value_name = "CRATE")]
         krate: Crate,
-        /// semver component to increment
+        /// semver component to increment; omit it to release the current version
         #[arg(value_enum, ignore_case = true)]
-        bump: Bump,
+        bump: Option<Bump>,
         /// commit and tag locally without pushing
         #[arg(long)]
         no_push: bool,
