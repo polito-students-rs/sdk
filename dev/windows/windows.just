@@ -14,3 +14,7 @@ deps:
 clean:
     if (Test-Path node_modules) { Remove-Item -Recurse -Force node_modules }
     cargo clean
+
+[windows]
+_clean-packaged:
+    $cargo = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { "$HOME/.cargo" }; Remove-Item -Recurse -Force -ErrorAction SilentlyContinue "$cargo/registry/src/-*/polito-api-*"; exit 0

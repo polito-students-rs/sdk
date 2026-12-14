@@ -27,7 +27,8 @@ e2e *submodules:
 
 [group("release")]
 [doc("package and verify the polito-api-* crates + polito-client locally")]
-publish-check:
+publish-check: _clean-packaged
+    cargo clean -p polito-api-auth -p polito-api-students -p polito-api-places
     cargo publish --dry-run -p polito-api-auth -p polito-api-students -p polito-api-places -p polito-client
 
 [group("release")]

@@ -13,3 +13,7 @@ deps:
 clean:
     rm -rf node_modules
     cargo clean
+
+[unix]
+_clean-packaged:
+    rm -rf "${CARGO_HOME:-$HOME/.cargo}"/registry/src/-*/polito-api-*
