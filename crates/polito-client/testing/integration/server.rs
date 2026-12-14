@@ -6,9 +6,10 @@
 //! reused; otherwise Prism is started from the local `node_modules` and
 //! stopped when the guard is dropped.
 //!
-//! Prism serves the spec with the overlays applied (`target/codegen/openapi.yaml`,
-//! written by `cargo xtask apply-overlays`): the same document `polito-api` is
-//! generated from.
+//! Prism serves the specs with the overlays applied
+//! (`target/codegen/<api>/openapi.yaml`, written by `cargo xtask apply-overlays`),
+//! the same documents the `polito-api-*` crates are generated from. The SDK has one
+//! base path, so they are merged into a single document (see [`crate::spec`]).
 
 use std::fs::File;
 use std::net::{SocketAddr, TcpStream, ToSocketAddrs};
@@ -19,7 +20,7 @@ use std::time::{Duration, Instant};
 use anyhow::{Context, Result, bail, ensure};
 
 use crate::helpers::{load_dotenv, workspace_root};
-use crate::spec::SPEC_PATH;
+use crate::spec::{MOCK_SPEC_PATH, write_mock_spec};
 
 const STARTUP_TIMEOUT: Duration = Duration::from_secs(60);
 
@@ -64,10 +65,7 @@ impl MockServer {
             prism.display()
         );
 
-        ensure!(
-            root.join(SPEC_PATH).exists(),
-            "{SPEC_PATH} not found: run `cargo xtask apply-overlays` (or `just codegen`)"
-        );
+        write_mock_spec()?;
 
         let log_path = root.join("target/prism-mock.log");
         let log = File::create(&log_path)
@@ -87,7 +85,7 @@ impl MockServer {
                 &ip,
                 "-p",
                 &port.to_string(),
-                SPEC_PATH,
+                MOCK_SPEC_PATH,
             ])
             .current_dir(&root)
             .stdin(Stdio::null())

@@ -1,5 +1,3 @@
-use polito_api::apis;
-
 pub type Result<T> = std::result::Result<T, ApiError>;
 
 #[derive(Debug, thiserror::Error)]
@@ -46,29 +44,34 @@ impl From<reqwest_middleware::Error> for ApiError {
     }
 }
 
-/// Collapses the per-endpoint error of the generated code into [`ApiError`].
-impl<T> From<apis::Error<T>> for ApiError {
-    fn from(e: apis::Error<T>) -> Self {
-        match e {
-            apis::Error::Reqwest(e) => Self::Transport(e),
-            apis::Error::ReqwestMiddleware(e) => e.into(),
-            apis::Error::Serde(e) => Self::Malformed(e.to_string()),
-            apis::Error::Io(e) => Self::Io(e),
-            apis::Error::ResponseError(r) => {
-                let status = r.status.as_u16();
-                match status {
-                    401 => Self::Unauthorized,
-                    404 => Self::NotFound,
-                    500..=599 => Self::Server {
-                        status,
-                        message: r.content,
-                    },
-                    _ => Self::Rejected {
-                        status,
-                        message: r.content,
-                    },
+/// Collapses the per-endpoint errors of a generated crate into [`ApiError`].
+/// Every `polito-api-*` crate has its own `Error` type.
+macro_rules! from_generated_error {
+    ($($krate:ident),+ $(,)?) => {$(
+        impl<T> From<$krate::apis::Error<T>> for ApiError {
+            fn from(e: $krate::apis::Error<T>) -> Self {
+                use $krate::apis::Error;
+                match e {
+                    Error::Reqwest(e) => Self::Transport(e),
+                    Error::ReqwestMiddleware(e) => e.into(),
+                    Error::Serde(e) => Self::Malformed(e.to_string()),
+                    Error::Io(e) => Self::Io(e),
+                    Error::ResponseError(r) => Self::from_response(r.status.as_u16(), r.content),
                 }
             }
+        }
+    )+};
+}
+
+from_generated_error!(polito_api_auth, polito_api_students);
+
+impl ApiError {
+    fn from_response(status: u16, message: String) -> Self {
+        match status {
+            401 => Self::Unauthorized,
+            404 => Self::NotFound,
+            500..=599 => Self::Server { status, message },
+            _ => Self::Rejected { status, message },
         }
     }
 }

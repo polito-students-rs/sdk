@@ -16,7 +16,7 @@ pub use models::{
 use std::path::Path;
 
 use chrono::Utc;
-use polito_api::models::UpdateAssignmentRequest;
+use polito_api_students::models::UpdateAssignmentRequest;
 
 use crate::client::PolitoClient;
 use crate::error::Result;

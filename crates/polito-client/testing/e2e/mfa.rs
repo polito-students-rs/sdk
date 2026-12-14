@@ -8,9 +8,9 @@ use std::sync::Arc;
 
 use anyhow::{Context, Result, ensure};
 use chrono::{TimeDelta, Utc};
-use polito_api::apis::auth_api::{AuthApi, AuthApiClient};
-use polito_api::apis::configuration::Configuration;
-use polito_api::models::mfa_status_response::Status;
+use polito_api_auth::apis::auth_api::{AuthApi, AuthApiClient};
+use polito_api_auth::apis::configuration::Configuration;
+use polito_api_auth::models::mfa_status_response::Status;
 use polito_client::ApiError;
 use polito_client::auth::MfaStatus;
 

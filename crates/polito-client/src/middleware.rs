@@ -9,7 +9,6 @@
 //! hosted elsewhere) fetched with the same client never receives it.
 
 use http::Extensions;
-use polito_api::spec::{OPERATIONS, Operation};
 use reqwest::header::{AUTHORIZATION, HeaderValue};
 use reqwest::{Method, Request, Response, Url};
 use reqwest_middleware::{Middleware, Next};
@@ -17,10 +16,36 @@ use url::Origin;
 
 use crate::session::SessionStore;
 
-fn find_operation(method: &Method, path: &str) -> Option<&'static Operation> {
-    let segments: Vec<&str> = path.trim_matches('/').split('/').collect();
-    OPERATIONS
+/// What the middleware needs of an operation: every `polito-api-*` crate has
+/// its own `Operation` type.
+struct Operation {
+    method: &'static str,
+    path: &'static str,
+    allows_anonymous: bool,
+}
+
+/// Operations of every spec the client calls.
+fn operations() -> impl Iterator<Item = Operation> {
+    let auth = polito_api_auth::spec::OPERATIONS
         .iter()
+        .map(|op| Operation {
+            method: op.method,
+            path: op.path,
+            allows_anonymous: op.allows_anonymous(),
+        });
+    let students = polito_api_students::spec::OPERATIONS
+        .iter()
+        .map(|op| Operation {
+            method: op.method,
+            path: op.path,
+            allows_anonymous: op.allows_anonymous(),
+        });
+    auth.chain(students)
+}
+
+fn find_operation(method: &Method, path: &str) -> Option<Operation> {
+    let segments: Vec<&str> = path.trim_matches('/').split('/').collect();
+    operations()
         .filter(|op| op.method == method.as_str())
         .filter_map(|op| literal_matches(op.path, &segments).map(|literals| (op, literals)))
         .max_by_key(|(_, literals)| *literals)
@@ -87,7 +112,7 @@ impl AuthMiddleware {
             .strip_prefix(self.base_path.as_str())
             .filter(|path| path.is_empty() || path.starts_with('/'))
             .and_then(|path| find_operation(req.method(), path))
-            .is_some_and(Operation::allows_anonymous)
+            .is_some_and(|op| op.allows_anonymous)
     }
 }
 
@@ -111,5 +136,29 @@ impl Middleware for AuthMiddleware {
             req.headers_mut().insert(AUTHORIZATION, value);
         }
         next.run(req, extensions).await
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn allows_anonymous(method: Method, path: &str) -> Option<bool> {
+        find_operation(&method, path).map(|op| op.allows_anonymous)
+    }
+
+    #[test]
+    fn finds_operations_of_every_spec() {
+        assert_eq!(allows_anonymous(Method::POST, "/auth/login"), Some(true));
+        assert_eq!(
+            allows_anonymous(Method::GET, "/auth/serviceLink/mail"),
+            Some(false)
+        );
+        assert_eq!(
+            allows_anonymous(Method::POST, "/auth/switch-career"),
+            Some(false)
+        );
+        assert_eq!(allows_anonymous(Method::GET, "/courses/1"), Some(false));
+        assert_eq!(allows_anonymous(Method::GET, "/unknown"), None);
     }
 }

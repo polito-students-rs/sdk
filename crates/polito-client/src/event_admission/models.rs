@@ -1,1 +1,1 @@
-pub use polito_api::models::Event;
+pub use polito_api_students::models::Event;

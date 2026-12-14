@@ -21,5 +21,6 @@ pub mod surveys;
 
 pub use client::{PolitoClient, PolitoClientBuilder};
 pub use error::{ApiError, Result};
-pub use polito_api::models::{Client as AppInfo, Device, update_preferences_request::Language};
+pub use polito_api_auth::models::{Client as AppInfo, Device};
+pub use polito_api_students::models::update_preferences_request::Language;
 pub use session::Session;

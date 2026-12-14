@@ -1506,7 +1506,45 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "19f132c84eca552bf34cab8ec81f1c1dcc229b811638f9d283dceabe58c5569e"
 
 [[package]]
-name = "polito-api"
+name = "polito-api-auth"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "chrono",
+ "mime_guess",
+ "mockall",
+ "percent-encoding",
+ "reqwest",
+ "reqwest-middleware",
+ "serde",
+ "serde_json",
+ "serde_path_to_error",
+ "serde_repr",
+ "tokio",
+ "url",
+]
+
+[[package]]
+name = "polito-api-places"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "chrono",
+ "mime_guess",
+ "mockall",
+ "percent-encoding",
+ "reqwest",
+ "reqwest-middleware",
+ "serde",
+ "serde_json",
+ "serde_path_to_error",
+ "serde_repr",
+ "tokio",
+ "url",
+]
+
+[[package]]
+name = "polito-api-students"
 version = "0.2.0"
 dependencies = [
  "async-trait",
@@ -1538,7 +1576,8 @@ dependencies = [
  "http",
  "k256",
  "libtest-mimic",
- "polito-api",
+ "polito-api-auth",
+ "polito-api-students",
  "reqwest",
  "reqwest-middleware",
  "serde",

@@ -13,15 +13,19 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Download upstream spec
-        run: curl -sL -o spec/openapi.yaml "$SPEC_URL"
+      # upstream names the students client `student`
+      - name: Download upstream specs
+        run: |
+          curl -fsSL -o spec/auth/openapi.yaml "$CLIENTS_URL/auth/openapi.yaml"
+          curl -fsSL -o spec/students/openapi.yaml "$CLIENTS_URL/student/openapi.yaml"
+          curl -fsSL -o spec/places/openapi.yaml "$CLIENTS_URL/places/openapi.yaml"
         env:
-          SPEC_URL: https://raw.githubusercontent.com/polito/api-spec/master/dist/clients/student/openapi.yaml
+          CLIENTS_URL: https://raw.githubusercontent.com/polito/api-spec/master/dist/clients
 
       - name: Detect semantic change
         id: diff
         run: |
-          if git diff --quiet -- spec/openapi.yaml; then
+          if git diff --quiet -- 'spec/*/openapi.yaml'; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true"  >> "$GITHUB_OUTPUT"
@@ -57,8 +61,8 @@ jobs:
         if: steps.diff.outputs.changed == 'true' && env.ACT
         run: |
           echo "build outcome: ${{ steps.build.outcome }}"
-          git status --short -- spec/openapi.yaml crates/polito-api
-          git diff --stat -- spec/openapi.yaml crates/polito-api
+          git status --short -- 'spec/*/openapi.yaml' 'crates/polito-api-*'
+          git diff --stat -- 'spec/*/openapi.yaml' 'crates/polito-api-*'
 
       - name: Open PR
         if: steps.diff.outputs.changed == 'true' && !env.ACT
@@ -73,6 +77,6 @@ jobs:
             ${{ steps.build.outcome == 'failure' && '⚠️ update From/TryFrom' || '✅ no detected breaking' }}
           branch: spec-update
           add-paths: |
-            spec/openapi.yaml
-            crates/polito-api/**
+            spec/*/openapi.yaml
+            crates/polito-api-*/**
           labels: ${{ steps.build.outcome == 'failure' && 'breaking' || 'automated' }}

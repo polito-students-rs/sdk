@@ -3,5 +3,7 @@ resolver = "3"
 members = [
     "crates/xtask",
     "crates/polito-client",
-    "crates/polito-api",
+    "crates/polito-api-auth",
+    "crates/polito-api-students",
+    "crates/polito-api-places",
 ]

@@ -2,7 +2,9 @@ name: Release
 on:
   push:
     tags:
-      - 'polito-api-v[0-9]+.[0-9]+.[0-9]+'
+      - 'polito-api-auth-v[0-9]+.[0-9]+.[0-9]+'
+      - 'polito-api-students-v[0-9]+.[0-9]+.[0-9]+'
+      - 'polito-api-places-v[0-9]+.[0-9]+.[0-9]+'
       - 'polito-client-v[0-9]+.[0-9]+.[0-9]+'
 
 permissions:

@@ -7,7 +7,7 @@
 
 use std::fmt;
 
-use polito_api::models::ServiceLinkGetLiveClassLink200Response as LinkResponse;
+use polito_api_auth::models::ServiceLinkGetLiveClassLink200Response as LinkResponse;
 use reqwest::Url;
 
 use super::Auth;

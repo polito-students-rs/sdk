@@ -1,5 +1,5 @@
-//! Integration tests against a Prism mock of `spec/openapi.yaml` with the
-//! overlays applied (`target/codegen/openapi.yaml`).
+//! Integration tests against a Prism mock of the `spec/<api>/openapi.yaml`
+//! documents with the overlays applied (`target/codegen/<api>/openapi.yaml`).
 //!
 //! Custom runner (`harness = false`): starts the mock (or reuses one already
 //! listening at `MOCK_HOST:MOCK_PORT`), runs the tests, then stops it. Runs

@@ -1,14 +1,14 @@
 import 'dev/linux/linux.just'
 import 'dev/windows/windows.just'
 
-# generate crates/polito-api from spec/openapi.yaml + spec/overlays (uses local node_modules)
+# generate crates/polito-api-* from spec/<api>/openapi.yaml + spec/<api>/overlays (uses local node_modules)
 [group("gen")]
 codegen:
     cargo xtask sync-version
     cargo xtask apply-overlays
     npm install
     npm exec --no -- openapi-generator-cli batch --fail-fast "target/codegen/*.yml"
-    cargo fmt -p polito-api
+    cargo fmt -p polito-api-auth -p polito-api-students -p polito-api-places
 
 check:
     cargo clippy --all-targets -- -D warnings
@@ -26,12 +26,12 @@ e2e *submodules:
     cargo test -p polito-client --test e2e -- {{submodules}}
 
 [group("release")]
-[doc("package and verify polito-api + polito-client locally")]
+[doc("package and verify the polito-api-* crates + polito-client locally")]
 publish-check:
-    cargo publish --dry-run -p polito-api -p polito-client
+    cargo publish --dry-run -p polito-api-auth -p polito-api-students -p polito-api-places -p polito-client
 
 [group("release")]
-[doc("release one crate (api | client) bumping its version (major | minor | fix)")]
+[doc("release one crate (api-auth | api-students | api-places | client) bumping its version (major | minor | fix)")]
 release crate bump: publish-check
     cargo xtask release {{crate}} {{bump}}
 

@@ -3,7 +3,7 @@
 use std::fmt;
 use std::sync::{Arc, RwLock, RwLockReadGuard, RwLockWriteGuard};
 
-use polito_api::models::Identity;
+use polito_api_auth::models::Identity;
 
 /// Identity returned by login / switch career.
 ///

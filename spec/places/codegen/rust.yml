@@ -1,0 +1,24 @@
+'!include': 'places/shared/common.yml'
+generatorName: rust
+inputSpec: 'target/codegen/places/openapi.yaml'
+outputDir: 'crates/polito-api-places'
+templateDir: 'spec/templates'
+additionalProperties:
+  library: 'reqwest-trait'
+  mockall: "true"
+  packageVersion: "{{package_version}}"
+  packageName: "polito-api-places"
+  topLevelApiClient: "true"
+  supportMiddleware: "true"
+  useSerdePathToError: "true"
+  packageDescription: "API bindings for the polito places API."
+  repositoryUrl: "https://github.com/polito-students-rs/sdk"
+  crateLicense: "CC-BY-NC-4.0"
+openapiGeneratorIgnoreList:
+  - .travis.yml
+  - git_push.sh
+  - .gitignore
+files:
+  spec.mustache:
+    templateType: SupportingFiles
+    destinationFilename: src/spec.rs

@@ -1,21 +1,24 @@
 use std::sync::Arc;
 
-use polito_api::apis::announcements_api::{AnnouncementsApi, AnnouncementsApiClient};
-use polito_api::apis::auth_api::{AuthApi, AuthApiClient};
-use polito_api::apis::bookings_api::{BookingsApi, BookingsApiClient};
-use polito_api::apis::configuration::Configuration;
-use polito_api::apis::courses_api::{CoursesApi, CoursesApiClient};
-use polito_api::apis::esc_api::{EscApi, EscApiClient};
-use polito_api::apis::event_admissions_api::{EventAdmissionsApi, EventAdmissionsApiClient};
-use polito_api::apis::exams_api::{ExamsApi, ExamsApiClient};
-use polito_api::apis::job_offers_api::{JobOffersApi, JobOffersApiClient};
-use polito_api::apis::lectures_api::{LecturesApi, LecturesApiClient};
-use polito_api::apis::news_api::{NewsApi, NewsApiClient};
-use polito_api::apis::offering_api::{OfferingApi, OfferingApiClient};
-use polito_api::apis::people_api::{PeopleApi, PeopleApiClient};
-use polito_api::apis::student_api::{StudentApi, StudentApiClient};
-use polito_api::apis::surveys_api::{SurveysApi, SurveysApiClient};
-use polito_api::models::{Client as AppInfo, Device, update_preferences_request::Language};
+use polito_api_auth::apis::auth_api::{AuthApi, AuthApiClient};
+use polito_api_auth::models::{Client as AppInfo, Device};
+use polito_api_students::apis::announcements_api::{AnnouncementsApi, AnnouncementsApiClient};
+use polito_api_students::apis::bookings_api::{BookingsApi, BookingsApiClient};
+use polito_api_students::apis::configuration::Configuration;
+use polito_api_students::apis::courses_api::{CoursesApi, CoursesApiClient};
+use polito_api_students::apis::esc_api::{EscApi, EscApiClient};
+use polito_api_students::apis::event_admissions_api::{
+    EventAdmissionsApi, EventAdmissionsApiClient,
+};
+use polito_api_students::apis::exams_api::{ExamsApi, ExamsApiClient};
+use polito_api_students::apis::job_offers_api::{JobOffersApi, JobOffersApiClient};
+use polito_api_students::apis::lectures_api::{LecturesApi, LecturesApiClient};
+use polito_api_students::apis::news_api::{NewsApi, NewsApiClient};
+use polito_api_students::apis::offering_api::{OfferingApi, OfferingApiClient};
+use polito_api_students::apis::people_api::{PeopleApi, PeopleApiClient};
+use polito_api_students::apis::student_api::{StudentApi, StudentApiClient};
+use polito_api_students::apis::surveys_api::{SurveysApi, SurveysApiClient};
+use polito_api_students::models::update_preferences_request::Language;
 
 use crate::announcements::Announcements;
 use crate::auth::Auth;
@@ -35,16 +38,17 @@ use crate::session::{Session, SessionStore};
 use crate::student::Student;
 use crate::surveys::Surveys;
 
-/// First server of the spec (production).
-const DEFAULT_BASE_PATH: &str = polito_api::spec::SERVERS[0].url;
+/// First server of the students spec (production). The auth spec declares the
+/// same servers: one base path serves every API.
+const DEFAULT_BASE_PATH: &str = polito_api_students::spec::SERVERS[0].url;
 const DEFAULT_DEVICE_MODEL: &str = "polito-client";
 const DEFAULT_USER_AGENT: &str = concat!("polito-client/", env!("CARGO_PKG_VERSION"));
 
 /// Entry point of the SDK.
 ///
-/// Every generated API client shares one `Configuration` whose HTTP client
-/// carries [`AuthMiddleware`]. Once logged in, the token is attached to every
-/// request without rebuilding anything.
+/// Every `polito-api-*` crate has its own `Configuration` type: they all share
+/// one HTTP client carrying [`AuthMiddleware`]. Once logged in, the token is
+/// attached to every request without rebuilding anything.
 #[derive(Clone)]
 pub struct PolitoClient {
     pub(crate) session: SessionStore,
@@ -202,12 +206,22 @@ impl PolitoClientBuilder {
             .with(AuthMiddleware::new(session.clone(), &base_url))
             .build();
 
+        let user_agent = self
+            .user_agent
+            .unwrap_or_else(|| DEFAULT_USER_AGENT.to_owned());
+
+        let auth_configuration = Arc::new(polito_api_auth::apis::configuration::Configuration {
+            base_path: base_path.clone(),
+            user_agent: Some(user_agent.clone()),
+            client: middleware_client.clone(),
+            basic_auth: None,
+            oauth_access_token: None,
+            bearer_access_token: None,
+            api_key: None,
+        });
         let configuration = Arc::new(Configuration {
             base_path,
-            user_agent: Some(
-                self.user_agent
-                    .unwrap_or_else(|| DEFAULT_USER_AGENT.to_owned()),
-            ),
+            user_agent: Some(user_agent),
             client: middleware_client,
             basic_auth: None,
             oauth_access_token: None,
@@ -217,7 +231,7 @@ impl PolitoClientBuilder {
 
         Ok(PolitoClient {
             session,
-            auth_api: Arc::new(AuthApiClient::new(Arc::clone(&configuration))),
+            auth_api: Arc::new(AuthApiClient::new(auth_configuration)),
             announcements_api: Arc::new(AnnouncementsApiClient::new(Arc::clone(&configuration))),
             bookings_api: Arc::new(BookingsApiClient::new(Arc::clone(&configuration))),
             courses_api: Arc::new(CoursesApiClient::new(Arc::clone(&configuration))),
@@ -267,6 +281,11 @@ fn parse_base_path(base_path: &str) -> Result<reqwest::Url> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn specs_declare_the_same_default_server() {
+        assert_eq!(polito_api_auth::spec::DEFAULT_SERVER.url, DEFAULT_BASE_PATH);
+    }
 
     #[test]
     fn accepts_http_and_https_base_paths() {

@@ -3,6 +3,7 @@
 //! The pushed `<crate>-vX.Y.Z` tag triggers `.github/workflows/release.yml`, which publishes
 //! that crate to crates.io.
 
+use crate::api::Api;
 use anyhow::{Context, Result, anyhow, bail};
 use clap::ValueEnum;
 use semver::Version;
@@ -12,33 +13,41 @@ use std::process::Command;
 use toml_edit::{DocumentMut, value};
 
 const CLIENT_MANIFEST: &str = "crates/polito-client/Cargo.toml";
-pub const API_MANIFEST: &str = "crates/polito-api/Cargo.toml";
-const API_CRATE: &str = "polito-api";
 
 /// Crate to release.
-#[derive(Debug, Clone, Copy, ValueEnum)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum Crate {
-    /// polito-api, the generated bindings
-    #[value(alias = "polito-api")]
-    Api,
+    /// polito-api-auth, the generated bindings of the auth API
+    #[value(alias = "polito-api-auth")]
+    ApiAuth,
+    /// polito-api-students, the generated bindings of the students API
+    #[value(alias = "polito-api-students")]
+    ApiStudents,
+    /// polito-api-places, the generated bindings of the places API
+    #[value(alias = "polito-api-places")]
+    ApiPlaces,
     /// polito-client, the SDK
     #[value(alias = "polito-client")]
     Client,
 }
 
 impl Crate {
-    fn name(self) -> &'static str {
+    /// The API whose bindings the crate holds, `None` for the SDK.
+    fn api(self) -> Option<Api> {
         match self {
-            Crate::Api => API_CRATE,
-            Crate::Client => "polito-client",
+            Crate::ApiAuth => Some(Api::Auth),
+            Crate::ApiStudents => Some(Api::Students),
+            Crate::ApiPlaces => Some(Api::Places),
+            Crate::Client => None,
         }
     }
 
+    fn name(self) -> &'static str {
+        self.api().map_or("polito-client", Api::crate_name)
+    }
+
     fn manifest(self) -> &'static str {
-        match self {
-            Crate::Api => API_MANIFEST,
-            Crate::Client => CLIENT_MANIFEST,
-        }
+        self.api().map_or(CLIENT_MANIFEST, Api::manifest)
     }
 }
 
@@ -64,7 +73,7 @@ pub fn release(krate: Crate, bump: Bump, push: bool) -> Result<()> {
     let tag = format!("{name}-v{next}");
     ensure_tag_free(&tag)?;
     // package and verify as crates.io would, before touching anything: polito-client is
-    // built against the polito-api version it requires, which must already be published
+    // built against the polito-api-* versions it requires, which must already be published
     run("cargo", &["publish", "--dry-run", "-p", name])?;
     println!("releasing {name} {current} -> {next}");
 
@@ -72,10 +81,13 @@ pub fn release(krate: Crate, bump: Bump, push: bool) -> Result<()> {
     manifest["package"]["version"] = value(next_str.as_str());
     write_manifest(path, &manifest)?;
 
-    if let Crate::Api = krate {
+    if krate.api().is_some() {
         let mut client = read_manifest(CLIENT_MANIFEST)?;
-        set_api_requirement(&mut client, &next_str)?;
-        write_manifest(CLIENT_MANIFEST, &client)?;
+        if set_api_requirement(&mut client, name, &next_str)? {
+            write_manifest(CLIENT_MANIFEST, &client)?;
+        } else {
+            println!("polito-client does not depend on {name}, its manifest is unchanged");
+        }
     }
 
     // refresh the workspace entries of Cargo.lock so the release commit is consistent
@@ -135,17 +147,22 @@ fn package_version(doc: &DocumentMut, path: &str) -> Result<Version> {
     Version::parse(raw).with_context(|| format!("{path}: invalid version `{raw}`"))
 }
 
-/// Sets the `version` of the `polito-api` dependency, keeping its `path` and other keys.
-fn set_api_requirement(client: &mut DocumentMut, version: &str) -> Result<()> {
-    let dep = client
+/// Sets the `version` of the `krate` dependency, keeping its `path` and other keys.
+/// `false` if the client does not depend on it: not every API is wrapped yet.
+fn set_api_requirement(client: &mut DocumentMut, krate: &str, version: &str) -> Result<bool> {
+    // toml_edit yields `Item::None` for a missing key
+    let Some(dep) = client
         .get_mut("dependencies")
-        .and_then(|d| d.get_mut(API_CRATE))
-        .and_then(|d| d.as_table_like_mut())
-        .ok_or_else(|| {
-            anyhow!("{CLIENT_MANIFEST}: `dependencies.{API_CRATE}` must be a table with `path`")
-        })?;
+        .and_then(|d| d.get_mut(krate))
+        .filter(|d| !d.is_none())
+    else {
+        return Ok(false);
+    };
+    let dep = dep.as_table_like_mut().ok_or_else(|| {
+        anyhow!("{CLIENT_MANIFEST}: `dependencies.{krate}` must be a table with `path`")
+    })?;
     dep.insert("version", value(version));
-    Ok(())
+    Ok(true)
 }
 
 fn ensure_clean_worktree() -> Result<()> {
@@ -227,16 +244,55 @@ mod tests {
     }
 
     #[test]
-    fn sets_api_requirement_keeping_path() {
-        let mut doc: DocumentMut = "[dependencies]\npolito-api = { path = \"../polito-api\" }\n"
+    fn crate_names_and_manifests_match() {
+        for krate in Crate::value_variants() {
+            assert_eq!(
+                krate.manifest(),
+                format!("crates/{}/Cargo.toml", krate.name())
+            );
+            // the CLI accepts the full crate name too
+            assert_eq!(Crate::from_str(krate.name(), false), Ok(*krate));
+        }
+    }
+
+    #[test]
+    fn sets_only_the_released_api_requirement() {
+        let mut doc: DocumentMut = "[dependencies]\n\
+             polito-api-auth = { path = \"../polito-api-auth\", version = \"0.1.0\" }\n\
+             polito-api-students = { path = \"../polito-api-students\", version = \"0.1.0\" }\n"
             .parse()
             .expect("valid toml");
-        assert!(set_api_requirement(&mut doc, "0.2.0").is_ok());
-        let dep = &doc["dependencies"]["polito-api"];
         assert_eq!(
-            dep.get("path").and_then(|p| p.as_str()),
-            Some("../polito-api")
+            set_api_requirement(&mut doc, "polito-api-auth", "0.2.0").ok(),
+            Some(true)
         );
-        assert_eq!(dep.get("version").and_then(|p| p.as_str()), Some("0.2.0"));
+        let field = |krate: &str, key: &str| {
+            doc["dependencies"][krate]
+                .get(key)
+                .and_then(|v| v.as_str())
+                .map(str::to_owned)
+        };
+        assert_eq!(
+            field("polito-api-auth", "path").as_deref(),
+            Some("../polito-api-auth")
+        );
+        assert_eq!(
+            field("polito-api-auth", "version").as_deref(),
+            Some("0.2.0")
+        );
+        assert_eq!(
+            field("polito-api-students", "version").as_deref(),
+            Some("0.1.0")
+        );
+    }
+
+    #[test]
+    fn api_not_used_by_the_client_is_skipped() {
+        let mut doc: DocumentMut = "[dependencies]\nurl = \"2\"\n".parse().expect("valid toml");
+        assert_eq!(
+            set_api_requirement(&mut doc, "polito-api-places", "0.2.0").ok(),
+            Some(false)
+        );
+        assert!(doc["dependencies"].get("polito-api-places").is_none());
     }
 }

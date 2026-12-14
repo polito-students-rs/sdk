@@ -10,7 +10,7 @@ pub use models::{
 };
 
 use chrono::NaiveDate;
-use polito_api::models::{CreateBookingRequest, UpdateBookingRequest};
+use polito_api_students::models::{CreateBookingRequest, UpdateBookingRequest};
 
 use crate::client::PolitoClient;
 use crate::error::Result;

@@ -1,4 +1,4 @@
-pub use polito_api::models::{
+pub use polito_api_students::models::{
     Course, CourseAllOfLinks, CourseAllOfMoodleCourses, CourseAllOfNotifications, CourseAllOfStaff,
     CourseAllOfVcOtherCourses, CourseAssignment, CourseDirectory, CourseDirectoryEntry,
     CourseEnrollmentRole, CourseFileOverview, CourseModuleEdition, CourseModuleOverview,
