@@ -1,5 +1,5 @@
 use polito_client::auth::Credentials;
-use polito_client::{ApiError, Device};
+use polito_client::{ApiError, Device, Session};
 
 use crate::config;
 
@@ -200,4 +200,45 @@ pub async fn sso_redirect_login() {
         .expect("sso login failed");
 
     assert!(sdk.is_authenticated());
+}
+
+/// A session saved after login resumes on a new client without logging in:
+/// its token is sent to protected routes.
+pub async fn restored_session_is_used() {
+    let saved = {
+        let sdk = config::sdk();
+        sdk.auth().login(credentials()).await.expect("login failed")
+    };
+    let session = Session::restore(
+        saved.username(),
+        saved.kind(),
+        saved.client_id(),
+        saved.token(),
+    )
+    .expect("valid session");
+
+    let sdk = config::sdk();
+    sdk.auth().restore(session.clone());
+
+    assert!(sdk.is_authenticated());
+    assert_eq!(sdk.session(), Some(session));
+    sdk.auth()
+        .switch_career("s123456")
+        .await
+        .expect("switch career failed");
+}
+
+/// Restoring replaces the current session, and logout drops it like one
+/// obtained by login.
+pub async fn restored_session_replaces_and_logs_out() {
+    let sdk = config::sdk();
+    sdk.auth().login(credentials()).await.expect("login failed");
+    let session =
+        Session::restore("s654321", "student", "client", "restored-token").expect("valid session");
+
+    sdk.auth().restore(session.clone());
+    assert_eq!(sdk.session(), Some(session));
+
+    sdk.auth().logout().await.expect("logout failed");
+    assert!(!sdk.is_authenticated());
 }

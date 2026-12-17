@@ -20,6 +20,9 @@ pub enum ApiError {
     Io(#[from] std::io::Error),
     #[error("invalid base path {0:?}: expected an absolute http(s) URL")]
     InvalidBasePath(String),
+    /// The token is not echoed: it is a credential.
+    #[error("invalid session token: empty or not a valid header value")]
+    InvalidSessionToken,
     #[error("invalid MFA key")]
     InvalidMfaKey,
     #[error("failed to sign the MFA challenge")]

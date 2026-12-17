@@ -60,6 +60,13 @@ impl Auth<'_> {
         Ok(self.store(*response.data))
     }
 
+    /// Resumes a session saved by the caller, built with
+    /// [`Session::restore`], without logging in again. It replaces the
+    /// current session, if any.
+    pub fn restore(&self, session: Session) {
+        self.client.session.set(session);
+    }
+
     /// Invalidates the token server side and drops the local session.
     ///
     /// The local session is dropped even when the request fails. An already

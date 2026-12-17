@@ -514,6 +514,14 @@ fn tests() -> Vec<Trial> {
         ),
         async_test("auth::sso_redirect_logs_in", auth::sso_redirect_login),
         async_test(
+            "auth::restored_session_is_used",
+            auth::restored_session_is_used,
+        ),
+        async_test(
+            "auth::restored_session_replaces_and_logs_out",
+            auth::restored_session_replaces_and_logs_out,
+        ),
+        async_test(
             "service_link::links_are_browser_urls",
             service_link::links_are_browser_urls,
         ),

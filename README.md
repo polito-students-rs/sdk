@@ -75,6 +75,25 @@ async fn main() -> polito_client::Result<()> {
 }
 ```
 
+A session saved by the caller can be resumed without logging in again. Nothing is sent to the server: an expired token shows up as `ApiError::Unauthorized` on the first protected request.
+
+```rust
+use polito_client::{PolitoClient, Session};
+
+// after login, store these four values somewhere safe (the token is a credential)
+if let Some(session) = client.session() {
+    save(session.username(), session.kind(), session.client_id(), session.token());
+}
+
+// later, on a new client
+let (username, kind, client_id, token) = load();
+let client = PolitoClient::builder().build()?;
+client
+    .auth()
+    .restore(Session::restore(username, kind, client_id, token)?);
+```
+`save` is a generic function that sdk's user uses to store anywhere the session for own goals.
+
 ## Development
 
 ### Prerequisites
