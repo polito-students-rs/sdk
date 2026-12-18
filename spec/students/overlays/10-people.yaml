@@ -14,6 +14,10 @@ actions:
     description: same id as `PersonOverview.id`, declared as a number
     update:
       type: integer
+  - target: $.paths['/people/{personId}/picture'].get.parameters[?@.name == 'personId'].schema
+    description: same id as `PersonOverview.id`, declared as a number
+    update:
+      type: integer
   - target: $.components.schemas.Person.properties.profileUrl
     description: upstream returns null for people without a profile page
     update:

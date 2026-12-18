@@ -117,8 +117,14 @@ pub const OPERATIONS: &[Operation] = &[
         method: "PATCH",
     },
     Operation {
-        operation_id: Some(r#"Courses_getCourse"#),
-        path: r#"/courses/{courseId}"#,
+        operation_id: Some(r#"CoursesV2_getCourses"#),
+        path: r#"/v2/courses"#,
+        security: None,
+        method: "GET",
+    },
+    Operation {
+        operation_id: Some(r#"CoursesV2_getCourse"#),
+        path: r#"/v2/courses/{courseId}"#,
         security: None,
         method: "GET",
     },
@@ -139,6 +145,12 @@ pub const OPERATIONS: &[Operation] = &[
         path: r#"/courses/{courseId}/assignments/{assignmentId}"#,
         security: None,
         method: "PATCH",
+    },
+    Operation {
+        operation_id: Some(r#"Courses_requestAssignmentRemoval"#),
+        path: r#"/courses/{courseId}/assignments/{assignmentId}/removal-request"#,
+        security: None,
+        method: "POST",
     },
     Operation {
         operation_id: Some(r#"Courses_getCourseFiles"#),
@@ -375,6 +387,12 @@ pub const OPERATIONS: &[Operation] = &[
         method: "GET",
     },
     Operation {
+        operation_id: Some(r#"People_getPersonPicture"#),
+        path: r#"/people/{personId}/picture"#,
+        security: None,
+        method: "GET",
+    },
+    Operation {
         operation_id: Some(r#"StudentNs_updateDevicePreferences"#),
         path: r#"/preferences"#,
         security: None,
@@ -485,12 +503,6 @@ pub const OPERATIONS: &[Operation] = &[
     Operation {
         operation_id: Some(r#"StudentNs_getUnreadEmailsNumber"#),
         path: r#"/unreadEmails"#,
-        security: None,
-        method: "GET",
-    },
-    Operation {
-        operation_id: Some(r#"CoursesV2_getCourses"#),
-        path: r#"/v2/courses"#,
         security: None,
         method: "GET",
     },

@@ -2,9 +2,9 @@ use std::path::PathBuf;
 
 use polito_client::auth::Credentials;
 use polito_client::courses::{
-    CourseAssignment, CourseDirectoryEntry, CourseNotices, CoursePreferencesRequest,
-    CoursePreferencesRequestNotifications, GuideSection, Lecture, Symbol, SymbolColor,
-    VirtualClassroom,
+    CourseAssignment, CourseDirectoryEntry, CourseNotice, CoursePreferencesRequest,
+    CoursePreferencesRequestNotifications, CourseStylePreferencesPatch, CourseV2, GuideSection,
+    Lecture, VirtualClassroom,
 };
 use polito_client::{ApiError, PolitoClient};
 
@@ -30,8 +30,38 @@ pub async fn sdk_get_listed_courses() {
 pub async fn sdk_notices_map_spec_example() {
     let sdk = logged_in(config::sdk()).await;
     let notices = sdk.courses().notices(1).await.expect("notices");
-    let expected: Vec<CourseNotices> = spec::response_example("get", "/courses/{courseId}/notices");
+    let expected: Vec<CourseNotice> = spec::response_example("get", "/courses/{courseId}/notices");
     assert_eq!(notices, expected);
+}
+
+/// Upstream still sends the previous shape of a notice, without
+/// `visibleUntil` and `status`; `visibleUntil` may also be `null`.
+pub async fn notice_without_visible_until_and_status_deserializes() {
+    let mut notices: Vec<serde_json::Value> =
+        spec::response_example("get", "/courses/{courseId}/notices");
+    let notice = notices
+        .first_mut()
+        .and_then(serde_json::Value::as_object_mut)
+        .expect("a notice in the example");
+
+    notice.remove("visibleUntil");
+    notice.remove("status");
+    let missing: CourseNotice =
+        serde_json::from_value(notice.clone().into()).expect("missing `visibleUntil` and `status`");
+    assert_eq!(missing.visible_until, None);
+    assert_eq!(missing.status, None);
+
+    notice.insert("visibleUntil".to_owned(), serde_json::Value::Null);
+    let null: CourseNotice =
+        serde_json::from_value(notice.clone().into()).expect("null `visibleUntil`");
+    assert_eq!(null.visible_until, None);
+}
+
+pub async fn sdk_get_maps_spec_example() {
+    let sdk = logged_in(config::sdk()).await;
+    let course = sdk.courses().get(1).await.expect("get");
+    let expected: CourseV2 = spec::response_example("get", "/v2/courses/{courseId}");
+    assert_eq!(course, expected);
 }
 
 pub async fn sdk_files_map_spec_example() {
@@ -186,6 +216,14 @@ pub async fn sdk_withdraw_and_restore_assignment() {
         .expect("restore");
 }
 
+pub async fn sdk_request_assignment_removal() {
+    let sdk = logged_in(config::sdk()).await;
+    sdk.courses()
+        .request_assignment_removal(1, 947503)
+        .await
+        .expect("removal request");
+}
+
 pub async fn sdk_update_preferences() {
     let sdk = logged_in(config::sdk()).await;
     let courses = sdk.courses();
@@ -204,13 +242,23 @@ pub async fn sdk_update_preferences() {
 
     let style = CoursePreferencesRequest {
         notifications: None,
-        style: Some(Some(Box::new(Symbol {
-            label: Some("SDP".to_owned()),
-            color: Some(Box::new(SymbolColor::String("#2563EB".to_owned()))),
-            icon: Some("faCode".to_owned()),
-        }))),
+        style: Some(Box::new(CourseStylePreferencesPatch {
+            color: Some("#2563EB".to_owned()),
+            icon: Some(Some("faCode".to_owned())),
+            label: Some(Some("SDP".to_owned())),
+        })),
     };
     courses.update_preferences(1, style).await.expect("style");
+
+    let reset = CoursePreferencesRequest {
+        notifications: None,
+        style: Some(Box::new(CourseStylePreferencesPatch {
+            color: None,
+            icon: Some(None),
+            label: Some(None),
+        })),
+    };
+    courses.update_preferences(1, reset).await.expect("reset");
 }
 
 /// Every endpoint but the upload (it reads the file first), each yielding
@@ -229,6 +277,10 @@ async fn every_endpoint(sdk: &PolitoClient) -> Vec<ApiError> {
             .await
             .expect_err("withdraw"),
         courses.restore_assignment(1, 1).await.expect_err("restore"),
+        courses
+            .request_assignment_removal(1, 1)
+            .await
+            .expect_err("removal request"),
         courses.next_lecture(1).await.expect_err("next lecture"),
         courses.guide(1).await.expect_err("guide"),
         courses.video_lectures(1).await.expect_err("video lectures"),

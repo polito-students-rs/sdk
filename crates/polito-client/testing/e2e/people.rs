@@ -1,6 +1,7 @@
 //! People, read-only. Names, emails and phone numbers are personal.
 
 use anyhow::{Context, Result, ensure};
+use polito_client::ApiError;
 use polito_client::offering::Teacher;
 
 use crate::setup::Setup;
@@ -51,8 +52,7 @@ pub async fn search_is_readable(setup: Setup) -> Result<()> {
         .search(&teacher.last_name)
         .await
         .context("search")?;
-    let pictures = list.iter().filter(|p| p.picture.is_some()).count();
-    eprintln!("    {} people found, {pictures} with a picture", list.len());
+    eprintln!("    {} people found", list.len());
     ensure!(
         list.iter().any(|p| p.id == teacher.id),
         "the teacher is not among the people found by their last name"
@@ -79,5 +79,20 @@ pub async fn person_is_readable(setup: Setup) -> Result<()> {
         person.facility_short_name.is_some(),
         person.profile_url.is_some(),
     );
+    Ok(())
+}
+
+/// The picture of a teacher downloads, or is missing (404).
+pub async fn picture_is_readable(setup: Setup) -> Result<()> {
+    let Some(teacher) = some_teacher(&setup).await? else {
+        eprintln!("    no teachers in the offering: skipped");
+        return Ok(());
+    };
+
+    match setup.client.people().picture(teacher.id).await {
+        Ok(bytes) => eprintln!("    picture of {} bytes", bytes.len()),
+        Err(ApiError::NotFound) => eprintln!("    no picture (404)"),
+        Err(e) => return Err(e).context("picture"),
+    }
     Ok(())
 }

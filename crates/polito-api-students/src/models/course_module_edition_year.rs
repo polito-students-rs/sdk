@@ -13,13 +13,13 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(untagged)]
-pub enum SymbolColor {
+pub enum CourseModuleEditionYear {
+    Integer(i32),
     String(String),
-    ThemeColors(Box<models::ThemeColors>),
 }
 
-impl Default for SymbolColor {
+impl Default for CourseModuleEditionYear {
     fn default() -> Self {
-        Self::String(Default::default())
+        Self::Integer(Default::default())
     }
 }

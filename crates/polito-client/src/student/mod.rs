@@ -6,8 +6,8 @@ mod models;
 pub use models::{
     Deadline, EmailBadge, ExamGrade, Guide, GuideField, GuideSection, Message, MessageType,
     Notification, NotificationPreferences, NotificationScopeInner, ProvisionalGrade,
-    ProvisionalGradeState, ProvisionalGradeStatus, ProvisionalGrades, StudentCareer, Symbol,
-    SymbolColor, ThemeColors, UpdateNotificationPreferencesRequest,
+    ProvisionalGradeState, ProvisionalGradeStatus, ProvisionalGrades, StudentCareer,
+    StudentCareerState, ThemeColors, UpdateNotificationPreferencesRequest,
     UpdateNotificationPreferencesRequestData, UpdatePreferencesRequest,
 };
 

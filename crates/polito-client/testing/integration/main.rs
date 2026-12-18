@@ -281,6 +281,14 @@ fn tests() -> Vec<Trial> {
             "people::sdk_teacher_ids_are_accepted",
             people::sdk_teacher_ids_are_accepted,
         ),
+        async_test(
+            "people::sdk_picture_returns_bytes",
+            people::sdk_picture_returns_bytes,
+        ),
+        async_test(
+            "people::sdk_missing_picture_is_not_found",
+            people::sdk_missing_picture_is_not_found,
+        ),
         async_test("people::sdk_requires_login", people::sdk_requires_login),
         async_test(
             "people::sdk_bad_request_is_rejected",
@@ -381,6 +389,14 @@ fn tests() -> Vec<Trial> {
             courses::sdk_notices_map_spec_example,
         ),
         async_test(
+            "courses::notice_without_visible_until_and_status_deserializes",
+            courses::notice_without_visible_until_and_status_deserializes,
+        ),
+        async_test(
+            "courses::sdk_get_maps_spec_example",
+            courses::sdk_get_maps_spec_example,
+        ),
+        async_test(
             "courses::sdk_files_map_spec_example",
             courses::sdk_files_map_spec_example,
         ),
@@ -435,6 +451,10 @@ fn tests() -> Vec<Trial> {
         async_test(
             "courses::sdk_withdraw_and_restore_assignment",
             courses::sdk_withdraw_and_restore_assignment,
+        ),
+        async_test(
+            "courses::sdk_request_assignment_removal",
+            courses::sdk_request_assignment_removal,
         ),
         async_test(
             "courses::sdk_update_preferences",

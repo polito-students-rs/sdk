@@ -1,7 +1,7 @@
 use polito_client::auth::Credentials;
 use polito_client::student::{
     Deadline, EmailBadge, ExamGrade, GuideSection, Message, Notification, NotificationPreferences,
-    ProvisionalGradeState, Symbol, UpdateNotificationPreferencesRequest,
+    ProvisionalGradeState, StudentCareerState, UpdateNotificationPreferencesRequest,
     UpdateNotificationPreferencesRequestData, UpdatePreferencesRequest,
 };
 use polito_client::{ApiError, PolitoClient};
@@ -16,11 +16,11 @@ async fn logged_in(sdk: PolitoClient) -> PolitoClient {
     sdk
 }
 
-/// `state` takes the `Symbol` example, whose color is a string.
+/// `state` takes the example of `StudentCareer.state`, whose color is light/dark.
 pub async fn sdk_career_maps_spec_example() {
     let sdk = logged_in(config::sdk()).await;
     let career = sdk.student().career().await.expect("career");
-    let expected: Symbol = spec::schema_example("Symbol");
+    let expected: StudentCareerState = spec::property_example("StudentCareer", "state");
     assert_eq!(*career.state, expected);
 }
 

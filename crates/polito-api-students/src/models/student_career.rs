@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct StudentCareer {
     #[serde(rename = "state")]
-    pub state: Box<models::Symbol>,
+    pub state: Box<models::StudentCareerState>,
     #[serde(rename = "degreeId")]
     pub degree_id: String,
     #[serde(rename = "degreeCode")]
@@ -76,7 +76,7 @@ pub struct StudentCareer {
 
 impl StudentCareer {
     pub fn new(
-        state: models::Symbol,
+        state: models::StudentCareerState,
         degree_id: String,
         degree_code: String,
         degree_level: String,

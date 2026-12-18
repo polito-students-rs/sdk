@@ -12,15 +12,18 @@ use crate::models;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
-pub struct CoursesGetCourse200Response {
-    #[serde(rename = "data")]
-    pub data: Box<models::Course>,
+pub struct CourseV2AllOfLinks {
+    #[serde(rename = "url")]
+    pub url: String,
+    #[serde(rename = "description", skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
 }
 
-impl CoursesGetCourse200Response {
-    pub fn new(data: models::Course) -> CoursesGetCourse200Response {
-        CoursesGetCourse200Response {
-            data: Box::new(data),
+impl CourseV2AllOfLinks {
+    pub fn new(url: String) -> CourseV2AllOfLinks {
+        CourseV2AllOfLinks {
+            url,
+            description: None,
         }
     }
 }

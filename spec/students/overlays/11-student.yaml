@@ -31,18 +31,6 @@ actions:
     description: an exam id declared as a number, `Exam.id` is an integer
     update:
       type: integer
-  - target: $.components.schemas.Symbol.properties.color
-    description: >-
-      `anyOf` of a string and an object: the generator keeps only the
-      object, so a string color does not deserialize. The two never
-      overlap, so `oneOf` means the same and becomes an untagged enum
-    update:
-      oneOf:
-        - type: string
-        - $ref: '#/components/schemas/ThemeColors'
-  - target: $.components.schemas.Symbol.properties.color.anyOf
-    description: replaced by `oneOf` above
-    remove: true
   - target: $.components.schemas.ExamGrade
     description: >-
       upstream omits `onTimeExamPoints`. Replaces the whole `required` list

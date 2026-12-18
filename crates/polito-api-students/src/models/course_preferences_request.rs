@@ -15,14 +15,9 @@ use serde::{Deserialize, Serialize};
 pub struct CoursePreferencesRequest {
     #[serde(rename = "notifications", skip_serializing_if = "Option::is_none")]
     pub notifications: Option<Box<models::CoursePreferencesRequestNotifications>>,
-    /// Custom icon, color and label (acronym) for the course, `null` to reset it
-    #[serde(
-        rename = "style",
-        default,
-        with = "::serde_with::rust::double_option",
-        skip_serializing_if = "Option::is_none"
-    )]
-    pub style: Option<Option<Box<models::Symbol>>>,
+    /// Custom icon, color and label for the course. | Icona, colore ed etichetta personalizzati per l'insegnamento.
+    #[serde(rename = "style", skip_serializing_if = "Option::is_none")]
+    pub style: Option<Box<models::CourseStylePreferencesPatch>>,
 }
 
 impl CoursePreferencesRequest {

@@ -12,17 +12,15 @@ use crate::models;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
-pub struct CourseAllOfVcOtherCourses {
-    #[serde(rename = "year")]
-    pub year: String,
-    #[serde(rename = "name")]
-    pub name: String,
-    #[serde(rename = "id")]
-    pub id: i32,
+pub struct CoursesV2GetCourse200Response {
+    #[serde(rename = "data")]
+    pub data: Box<models::CourseV2>,
 }
 
-impl CourseAllOfVcOtherCourses {
-    pub fn new(year: String, name: String, id: i32) -> CourseAllOfVcOtherCourses {
-        CourseAllOfVcOtherCourses { year, name, id }
+impl CoursesV2GetCourse200Response {
+    pub fn new(data: models::CourseV2) -> CoursesV2GetCourse200Response {
+        CoursesV2GetCourse200Response {
+            data: Box::new(data),
+        }
     }
 }

@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct UpdateAssignmentRequest {
-    /// Set to a date to withdraw the assignment, `null` to restore it
+    /// Set to a date to withdraw the assignment, null to restore it. | Impostare una data per ritirare l'elaborato, null per ripristinarlo.
     #[serde(rename = "deletedAt", deserialize_with = "Option::deserialize")]
     pub deleted_at: Option<chrono::DateTime<chrono::FixedOffset>>,
 }

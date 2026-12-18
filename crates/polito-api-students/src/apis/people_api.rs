@@ -36,6 +36,14 @@ pub trait PeopleApi: Send + Sync {
         &self,
         person_id: i32,
     ) -> Result<models::PeopleGetPerson200Response, Error<PeopleGetPersonError>>;
+
+    /// GET /people/{personId}/picture
+    ///
+    /// Returns the staff picture as a downloadable file when available. | Restituisce la fotografia del personale come file scaricabile, se disponibile.
+    async fn people_get_person_picture<'person_id>(
+        &self,
+        person_id: i32,
+    ) -> Result<Vec<u8>, Error<PeopleGetPersonPictureError>>;
 }
 
 pub struct PeopleApiClient {
@@ -154,6 +162,50 @@ impl PeopleApi for PeopleApiClient {
             Err(Error::ResponseError(local_var_error))
         }
     }
+
+    /// Returns the staff picture as a downloadable file when available. | Restituisce la fotografia del personale come file scaricabile, se disponibile.
+    async fn people_get_person_picture<'person_id>(
+        &self,
+        person_id: i32,
+    ) -> Result<Vec<u8>, Error<PeopleGetPersonPictureError>> {
+        let local_var_configuration = &self.configuration;
+
+        let local_var_client = &local_var_configuration.client;
+
+        let local_var_uri_str = format!(
+            "{}/people/{personId}/picture",
+            local_var_configuration.base_path,
+            personId = person_id
+        );
+        let mut local_var_req_builder =
+            local_var_client.request(reqwest::Method::GET, local_var_uri_str.as_str());
+
+        if let Some(ref local_var_user_agent) = local_var_configuration.user_agent {
+            local_var_req_builder = local_var_req_builder
+                .header(reqwest::header::USER_AGENT, local_var_user_agent.clone());
+        }
+        if let Some(ref local_var_token) = local_var_configuration.bearer_access_token {
+            local_var_req_builder = local_var_req_builder.bearer_auth(local_var_token.to_owned());
+        };
+
+        let local_var_req = local_var_req_builder.build()?;
+        let local_var_resp = local_var_client.execute(local_var_req).await?;
+
+        let local_var_status = local_var_resp.status();
+        if !local_var_status.is_client_error() && !local_var_status.is_server_error() {
+            Ok(local_var_resp.bytes().await?.to_vec())
+        } else {
+            let local_var_content = local_var_resp.text().await?;
+            let local_var_entity: Option<PeopleGetPersonPictureError> =
+                serde_json::from_str(&local_var_content).ok();
+            let local_var_error = ResponseContent {
+                status: local_var_status,
+                content: local_var_content,
+                entity: local_var_entity,
+            };
+            Err(Error::ResponseError(local_var_error))
+        }
+    }
 }
 
 /// struct for typed errors of method [`PeopleApi::people_get_people`]
@@ -170,6 +222,16 @@ pub enum PeopleGetPeopleError {
 #[serde(untagged)]
 pub enum PeopleGetPersonError {
     Status400(models::ErrorResponse),
+    Status500(models::ErrorResponse),
+    UnknownValue(serde_json::Value),
+}
+
+/// struct for typed errors of method [`PeopleApi::people_get_person_picture`]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum PeopleGetPersonPictureError {
+    Status400(models::ErrorResponse),
+    Status404(),
     Status500(models::ErrorResponse),
     UnknownValue(serde_json::Value),
 }

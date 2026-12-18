@@ -11,19 +11,21 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
+/// CourseModuleStyle : Custom icon, color and label (acronym) chosen by the user for this course. `null` if never set
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
-pub struct Symbol {
+pub struct CourseModuleStyle {
     #[serde(rename = "label", skip_serializing_if = "Option::is_none")]
     pub label: Option<String>,
     #[serde(rename = "color", skip_serializing_if = "Option::is_none")]
-    pub color: Option<Box<models::SymbolColor>>,
+    pub color: Option<String>,
     #[serde(rename = "icon", skip_serializing_if = "Option::is_none")]
     pub icon: Option<String>,
 }
 
-impl Symbol {
-    pub fn new() -> Symbol {
-        Symbol {
+impl CourseModuleStyle {
+    /// Custom icon, color and label (acronym) chosen by the user for this course. `null` if never set
+    pub fn new() -> CourseModuleStyle {
+        CourseModuleStyle {
             label: None,
             color: None,
             icon: None,

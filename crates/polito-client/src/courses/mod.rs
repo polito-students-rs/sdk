@@ -4,13 +4,14 @@
 mod models;
 
 pub use models::{
-    Course, CourseAllOfLinks, CourseAllOfMoodleCourses, CourseAllOfNotifications, CourseAllOfStaff,
-    CourseAllOfVcOtherCourses, CourseAssignment, CourseDirectory, CourseDirectoryEntry,
-    CourseEnrollmentRole, CourseFileOverview, CourseModuleEdition, CourseModuleOverview,
-    CourseModuleTeachingPeriod, CourseModuleYear, CourseNotices, CourseOverview,
-    CoursePreferencesRequest, CoursePreferencesRequestNotifications, GuideSection, Lecture,
-    PlaceRef, RelatedVirtualClassroom, Symbol, SymbolColor, ThemeColors, VideoLecture,
-    VirtualClassroom, VirtualClassroomLive, VirtualClassroomRecording,
+    CourseAssignment, CourseDirectory, CourseDirectoryEntry, CourseEnrollmentRole,
+    CourseFileOverview, CourseModuleEdition, CourseModuleEditionYear, CourseModuleOverview,
+    CourseModuleStyle, CourseModuleTeachingPeriod, CourseModuleYear, CourseNotice,
+    CourseNoticeStatus, CourseOverview, CoursePreferencesRequest,
+    CoursePreferencesRequestNotifications, CourseStaffRole, CourseStylePreferencesPatch, CourseV2,
+    CourseV2AllOfLinks, CourseV2AllOfMoodleCourses, CourseV2AllOfNotifications, CourseV2AllOfStaff,
+    CourseV2AllOfVcOtherCourses, GuideSection, Lecture, PlaceRef, RelatedVirtualClassroom,
+    VideoLecture, VirtualClassroom, VirtualClassroomLive, VirtualClassroomRecording,
 };
 
 use std::path::Path;
@@ -43,17 +44,17 @@ impl<'a> Courses<'a> {
     }
 
     /// One course, with links, staff and notification preferences.
-    pub async fn get(&self, course_id: i32) -> Result<Course> {
+    pub async fn get(&self, course_id: i32) -> Result<CourseV2> {
         let response = self
             .client
             .courses_api
-            .courses_get_course(course_id)
+            .courses_v2_get_course(course_id)
             .await?;
         Ok(*response.data)
     }
 
     /// Notices published by the teachers.
-    pub async fn notices(&self, course_id: i32) -> Result<Vec<CourseNotices>> {
+    pub async fn notices(&self, course_id: i32) -> Result<Vec<CourseNotice>> {
         let response = self
             .client
             .courses_api
@@ -122,6 +123,19 @@ impl<'a> Courses<'a> {
         self.update_assignment(course_id, assignment_id, None).await
     }
 
+    /// Asks the teacher to remove an assignment ([`CourseAssignment::id`]).
+    pub async fn request_assignment_removal(
+        &self,
+        course_id: i32,
+        assignment_id: i32,
+    ) -> Result<()> {
+        self.client
+            .courses_api
+            .courses_request_assignment_removal(course_id, assignment_id)
+            .await?;
+        Ok(())
+    }
+
     async fn update_assignment(
         &self,
         course_id: i32,
@@ -185,8 +199,8 @@ impl<'a> Courses<'a> {
     }
 
     /// Changes notifications and style of a course. Fields left `None` are
-    /// not changed; [`CoursePreferencesRequest::style`] set to `Some(None)`
-    /// resets the style.
+    /// not changed; [`CourseStylePreferencesPatch::icon`] and
+    /// [`CourseStylePreferencesPatch::label`] set to `Some(None)` reset them.
     pub async fn update_preferences(
         &self,
         course_id: i32,

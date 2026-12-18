@@ -3,15 +3,15 @@
 
 use anyhow::{Context, Result, ensure};
 use chrono::{Days, Local};
-use polito_client::student::{NotificationScopeInner, SymbolColor};
+use polito_client::student::NotificationScopeInner;
 
 use crate::setup::Setup;
 
 pub async fn career_is_readable(setup: Setup) -> Result<()> {
     let career = setup.client.student().career().await.context("career")?;
-    let color = match career.state.color.as_deref() {
-        Some(SymbolColor::String(_)) => "string",
-        Some(SymbolColor::ThemeColors(_)) => "light/dark",
+    // upstream declares the color light/dark only: a string one fails to deserialize
+    let color = match career.state.color {
+        Some(_) => "light/dark",
         None => "none",
     };
     eprintln!("    state color: {color}");

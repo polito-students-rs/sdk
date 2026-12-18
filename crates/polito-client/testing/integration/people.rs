@@ -59,12 +59,28 @@ pub async fn sdk_teacher_ids_are_accepted() {
     }
 }
 
+pub async fn sdk_picture_returns_bytes() {
+    let sdk = logged_in(config::sdk()).await;
+    let bytes = sdk.people().picture(1).await.expect("picture");
+    assert!(!bytes.is_empty());
+}
+
+pub async fn sdk_missing_picture_is_not_found() {
+    let sdk = config::sdk_with_prefer_authorized("code=404");
+    let err = sdk.people().picture(1).await.expect_err("expected 404");
+    assert!(
+        matches!(err, ApiError::NotFound),
+        "unexpected error: {err:?}"
+    );
+}
+
 /// Every endpoint, each yielding one error.
 async fn every_endpoint(sdk: &PolitoClient) -> Vec<ApiError> {
     let people = sdk.people();
     vec![
         people.search("Corno").await.expect_err("search"),
         people.get(1).await.expect_err("get"),
+        people.picture(1).await.expect_err("picture"),
     ]
 }
 

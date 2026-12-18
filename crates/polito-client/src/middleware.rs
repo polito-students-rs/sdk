@@ -158,7 +158,7 @@ mod tests {
             allows_anonymous(Method::POST, "/auth/switch-career"),
             Some(false)
         );
-        assert_eq!(allows_anonymous(Method::GET, "/courses/1"), Some(false));
+        assert_eq!(allows_anonymous(Method::GET, "/v2/courses/1"), Some(false));
         assert_eq!(allows_anonymous(Method::GET, "/unknown"), None);
     }
 }

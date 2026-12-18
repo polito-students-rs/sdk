@@ -12,12 +12,13 @@ use crate::models;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
-pub struct Course {
+pub struct CourseV2 {
     /// The identifier for the current instance of this course. If null this is not a teaching (such as thesis), it won't have a course page
     #[serde(rename = "id", deserialize_with = "Option::deserialize")]
     pub id: Option<i32>,
     #[serde(rename = "shortcode")]
     pub shortcode: String,
+    /// Course name; for a module, this is the module name. | Nome dell'insegnamento; se si tratta di un modulo, è il nome del modulo.
     #[serde(rename = "name")]
     pub name: String,
     #[serde(rename = "teacherId", deserialize_with = "Option::deserialize")]
@@ -32,48 +33,50 @@ pub struct Course {
     /// Type of enrollment of the user for this course
     #[serde(rename = "enrollmentRole", skip_serializing_if = "Option::is_none")]
     pub enrollment_role: Option<models::CourseEnrollmentRole>,
-    /// Custom icon, color and label (acronym) chosen by the user for this course. `null` if never set
     #[serde(rename = "style", deserialize_with = "Option::deserialize")]
-    pub style: Option<Box<models::Symbol>>,
+    pub style: Option<Box<models::CourseModuleStyle>>,
     #[serde(rename = "teachingPeriod")]
     pub teaching_period: Box<models::CourseModuleTeachingPeriod>,
     #[serde(rename = "year")]
     pub year: Box<models::CourseModuleYear>,
+    /// Name of the full course, present when this course is a module. | Nome dell'insegnamento completo, presente se questo insegnamento è un modulo.
+    #[serde(rename = "parentName", skip_serializing_if = "Option::is_none")]
+    pub parent_name: Option<String>,
     #[serde(rename = "cfu")]
     pub cfu: i32,
     #[serde(rename = "links")]
-    pub links: Vec<models::CourseAllOfLinks>,
+    pub links: Vec<models::CourseV2AllOfLinks>,
     #[serde(rename = "moodleCourses", deserialize_with = "Option::deserialize")]
-    pub moodle_courses: Option<Vec<models::CourseAllOfMoodleCourses>>,
+    pub moodle_courses: Option<Vec<models::CourseV2AllOfMoodleCourses>>,
     #[serde(rename = "vcPreviousYears")]
     pub vc_previous_years: Vec<models::CourseModuleEdition>,
     /// Other editions/courses to be included in virtual classrooms
     #[serde(rename = "vcOtherCourses")]
-    pub vc_other_courses: Vec<models::CourseAllOfVcOtherCourses>,
+    pub vc_other_courses: Vec<models::CourseV2AllOfVcOtherCourses>,
     #[serde(rename = "notifications")]
-    pub notifications: Box<models::CourseAllOfNotifications>,
+    pub notifications: Box<models::CourseV2AllOfNotifications>,
     #[serde(rename = "staff")]
-    pub staff: Vec<models::CourseAllOfStaff>,
+    pub staff: Vec<models::CourseV2AllOfStaff>,
 }
 
-impl Course {
+impl CourseV2 {
     pub fn new(
         id: Option<i32>,
         shortcode: String,
         name: String,
         teacher_id: Option<i32>,
-        style: Option<models::Symbol>,
+        style: Option<models::CourseModuleStyle>,
         teaching_period: models::CourseModuleTeachingPeriod,
         year: models::CourseModuleYear,
         cfu: i32,
-        links: Vec<models::CourseAllOfLinks>,
-        moodle_courses: Option<Vec<models::CourseAllOfMoodleCourses>>,
+        links: Vec<models::CourseV2AllOfLinks>,
+        moodle_courses: Option<Vec<models::CourseV2AllOfMoodleCourses>>,
         vc_previous_years: Vec<models::CourseModuleEdition>,
-        vc_other_courses: Vec<models::CourseAllOfVcOtherCourses>,
-        notifications: models::CourseAllOfNotifications,
-        staff: Vec<models::CourseAllOfStaff>,
-    ) -> Course {
-        Course {
+        vc_other_courses: Vec<models::CourseV2AllOfVcOtherCourses>,
+        notifications: models::CourseV2AllOfNotifications,
+        staff: Vec<models::CourseV2AllOfStaff>,
+    ) -> CourseV2 {
+        CourseV2 {
             id,
             shortcode,
             name,
@@ -89,6 +92,7 @@ impl Course {
             },
             teaching_period: Box::new(teaching_period),
             year: Box::new(year),
+            parent_name: None,
             cfu,
             links,
             moodle_courses,

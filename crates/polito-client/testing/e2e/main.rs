@@ -140,6 +140,11 @@ fn tests(run: &Option<(Handle, Setup)>) -> Vec<Trial> {
             run,
         ),
         async_test(
+            "people::picture_is_readable",
+            people::picture_is_readable,
+            run,
+        ),
+        async_test(
             "student::career_is_readable",
             student::career_is_readable,
             run,

@@ -12,7 +12,7 @@ use crate::models;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
-pub struct CourseAllOfNotifications {
+pub struct CourseV2AllOfNotifications {
     #[serde(rename = "notices")]
     pub notices: bool,
     #[serde(rename = "files")]
@@ -21,9 +21,9 @@ pub struct CourseAllOfNotifications {
     pub lectures: bool,
 }
 
-impl CourseAllOfNotifications {
-    pub fn new(notices: bool, files: bool, lectures: bool) -> CourseAllOfNotifications {
-        CourseAllOfNotifications {
+impl CourseV2AllOfNotifications {
+    pub fn new(notices: bool, files: bool, lectures: bool) -> CourseV2AllOfNotifications {
+        CourseV2AllOfNotifications {
             notices,
             files,
             lectures,

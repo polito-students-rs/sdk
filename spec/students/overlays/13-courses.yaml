@@ -15,7 +15,7 @@ actions:
   - target: $.paths['/courses/{courseId}/files/{fileId}'].get.responses['200'].content['application/json']
     description: replaced by `application/octet-stream` above
     remove: true
-  - target: $.components.schemas.Course.properties.staff.items.properties.id
+  - target: $.components.schemas.CourseV2.properties.staff.items.properties.id
     description: >-
       a person id declared as a number, while the ids pointing at people
       (`PersonOverview.id`, `teacherId`) are integers
@@ -30,7 +30,7 @@ actions:
   - target: $.components.schemas.CourseModule.properties
     description: >-
       `teachingPeriod` as integer or string, an untagged enum.
-      `CourseOverview` and `Course` inherit it through `allOf`
+      `CourseOverview` and `CourseV2` inherit it through `allOf`
     update:
       teachingPeriod:
         description: The semester(s) this course belongs to
@@ -47,7 +47,7 @@ actions:
   - target: $.components.schemas.CourseModule.properties
     description: >-
       `year` as integer or string, an untagged enum. `CourseOverview` and
-      `Course` inherit it through `allOf`
+      `CourseV2` inherit it through `allOf`
     update:
       year:
         oneOf:
@@ -69,28 +69,23 @@ actions:
       nullable: false
   - target: $.components.schemas.CourseModuleEdition.properties.year
     description: >-
-      declared as a string (example `2021`), upstream sends an integer (seen
-      by e2e: `2026`). The example follows, as for `CourseModule.year`
+      declared as a string (example `2021`), upstream sends an integer in the
+      list's `previousEditions` (`2026`) and a string in
+      `CourseV2.vcPreviousYears` (`"2026"`), seen by e2e. Removed and added
+      back below as `oneOf`, as `CourseModule.year`
+    remove: true
+  - target: $.components.schemas.CourseModuleEdition.properties
+    description: >-
+      `year` as integer or string, an untagged enum
     update:
-      type: integer
-      example: 2021
-  - target: $.components.schemas.CourseModuleOverview.properties.previousEditions
-    description: the example holds `CourseModuleEdition`s, `year` follows
-    update:
-      example:
-        - id: 244577
-          name: Fisica I
-          year: 2021
-  - target: $.components.schemas.Course.properties.vcPreviousYears
-    description: the example holds `CourseModuleEdition`s, `year` follows
-    update:
-      example:
-        - id: 244577
-          name: Fisica I
-          year: 2021
+      year:
+        oneOf:
+          - type: integer
+          - type: string
+        example: 2021
   - target: $.components.schemas.CourseModuleEdition
     description: >-
-      upstream omits `name` in `Course.vcPreviousYears` (seen by e2e), the
+      upstream omits `name` in `CourseV2.vcPreviousYears` (seen by e2e), the
       list's `previousEditions` carry it. Replaces the whole `required` list:
       keep it in sync with upstream
     update:
@@ -114,3 +109,27 @@ actions:
   - target: $.components.schemas.CourseModule.properties.teacherName
     update:
       nullable: false
+  - target: $.components.schemas.CourseNotice
+    description: >-
+      upstream still sends the previous shape (`id`, `publishedAt`,
+      `expiresAt`, `content`), without `visibleUntil` and `status` (seen by
+      e2e): only the fields of both shapes are required. Replaces the whole
+      `required` list: keep it in sync with upstream
+    update:
+      required:
+        - id
+        - publishedAt
+        - content
+  - target: $.components.schemas.CourseNotice.properties.visibleUntil
+    description: >-
+      missing and null both mean no upper bound: optional only, the generator
+      would turn optional and nullable into `Option<Option<_>>`, while
+      `Option` accepts null too
+    update:
+      nullable: false
+  - target: $.paths['/courses/{courseId}/notices'].get.responses['200'].content['application/json'].example.data[*]
+    description: >-
+      `visibleUntil` is `null` in the example, no longer valid once it is not
+      nullable (Prism validates the responses it serves)
+    update:
+      visibleUntil: '2021-12-31T23:59:59Z'

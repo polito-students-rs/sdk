@@ -13,20 +13,20 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CourseModuleEdition {
-    #[serde(rename = "year")]
-    pub year: i32,
     #[serde(rename = "name", skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
     #[serde(rename = "id")]
     pub id: i32,
+    #[serde(rename = "year")]
+    pub year: Box<models::CourseModuleEditionYear>,
 }
 
 impl CourseModuleEdition {
-    pub fn new(year: i32, id: i32) -> CourseModuleEdition {
+    pub fn new(id: i32, year: models::CourseModuleEditionYear) -> CourseModuleEdition {
         CourseModuleEdition {
-            year,
             name: None,
             id,
+            year: Box::new(year),
         }
     }
 }

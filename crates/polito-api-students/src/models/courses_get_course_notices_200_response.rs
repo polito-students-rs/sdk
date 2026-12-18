@@ -14,11 +14,11 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CoursesGetCourseNotices200Response {
     #[serde(rename = "data")]
-    pub data: Vec<models::CourseNotices>,
+    pub data: Vec<models::CourseNotice>,
 }
 
 impl CoursesGetCourseNotices200Response {
-    pub fn new(data: Vec<models::CourseNotices>) -> CoursesGetCourseNotices200Response {
+    pub fn new(data: Vec<models::CourseNotice>) -> CoursesGetCourseNotices200Response {
         CoursesGetCourseNotices200Response { data }
     }
 }

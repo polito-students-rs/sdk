@@ -19,25 +19,16 @@ pub struct PersonOverview {
     pub first_name: String,
     #[serde(rename = "lastName")]
     pub last_name: String,
-    #[serde(rename = "picture", deserialize_with = "Option::deserialize")]
-    pub picture: Option<String>,
     #[serde(rename = "role")]
     pub role: String,
 }
 
 impl PersonOverview {
-    pub fn new(
-        id: i32,
-        first_name: String,
-        last_name: String,
-        picture: Option<String>,
-        role: String,
-    ) -> PersonOverview {
+    pub fn new(id: i32, first_name: String, last_name: String, role: String) -> PersonOverview {
         PersonOverview {
             id,
             first_name,
             last_name,
-            picture,
             role,
         }
     }

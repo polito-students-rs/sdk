@@ -3,7 +3,7 @@ pub use polito_api_students::models::provisional_grade::State as ProvisionalGrad
 pub use polito_api_students::models::{
     Deadline, EmailBadge, ExamGrade, Guide, GuideField, GuideSection, Message, MessageType,
     Notification, NotificationPreferences, NotificationScopeInner, ProvisionalGrade,
-    ProvisionalGradeState, StudentCareer, Symbol, SymbolColor, ThemeColors,
+    ProvisionalGradeState, StudentCareer, StudentCareerState, ThemeColors,
     UpdateNotificationPreferencesRequest, UpdateNotificationPreferencesRequestData,
     UpdatePreferencesRequest,
 };

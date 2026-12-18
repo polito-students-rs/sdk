@@ -32,9 +32,8 @@ pub struct CourseModuleOverview {
     /// Type of enrollment of the user for this course
     #[serde(rename = "enrollmentRole", skip_serializing_if = "Option::is_none")]
     pub enrollment_role: Option<models::CourseEnrollmentRole>,
-    /// Custom icon, color and label (acronym) chosen by the user for this course. `null` if never set
     #[serde(rename = "style", deserialize_with = "Option::deserialize")]
-    pub style: Option<Box<models::Symbol>>,
+    pub style: Option<Box<models::CourseModuleStyle>>,
     #[serde(rename = "teachingPeriod")]
     pub teaching_period: Box<models::CourseModuleTeachingPeriod>,
     #[serde(rename = "year")]
@@ -50,7 +49,7 @@ impl CourseModuleOverview {
         shortcode: String,
         name: String,
         teacher_id: Option<i32>,
-        style: Option<models::Symbol>,
+        style: Option<models::CourseModuleStyle>,
         teaching_period: models::CourseModuleTeachingPeriod,
         year: models::CourseModuleYear,
         previous_editions: Vec<models::CourseModuleEdition>,

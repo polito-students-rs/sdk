@@ -33,4 +33,12 @@ impl<'a> People<'a> {
         let response = self.client.people_api.people_get_person(id).await?;
         Ok(*response.data)
     }
+
+    /// Staff picture of a person (same `id` as [`People::get`]), whole in
+    /// memory. [`ApiError::NotFound`](crate::ApiError::NotFound) if the
+    /// person has none.
+    pub async fn picture(&self, id: i32) -> Result<Vec<u8>> {
+        let bytes = self.client.people_api.people_get_person_picture(id).await?;
+        Ok(bytes)
+    }
 }

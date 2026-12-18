@@ -21,14 +21,6 @@ use std::sync::Arc;
 #[cfg_attr(feature = "mockall", automock)]
 #[async_trait]
 pub trait CoursesApi: Send + Sync {
-    /// GET /courses/{courseId}
-    ///
-    ///
-    async fn courses_get_course<'course_id>(
-        &self,
-        course_id: i32,
-    ) -> Result<models::CoursesGetCourse200Response, Error<CoursesGetCourseError>>;
-
     /// GET /courses/{courseId}/assignments
     ///
     ///
@@ -104,9 +96,18 @@ pub trait CoursesApi: Send + Sync {
         course_id: i32,
     ) -> Result<models::CoursesGetNextLecture200Response, Error<CoursesGetNextLectureError>>;
 
+    /// POST /courses/{courseId}/assignments/{assignmentId}/removal-request
+    ///
+    /// The student asks the teacher to remove their assignment. | Lo studente richiede al docente la rimozione del proprio elaborato.
+    async fn courses_request_assignment_removal<'course_id, 'assignment_id>(
+        &self,
+        course_id: i32,
+        assignment_id: i32,
+    ) -> Result<(), Error<CoursesRequestAssignmentRemovalError>>;
+
     /// PATCH /courses/{courseId}/assignments/{assignmentId}
     ///
-    /// Withdraws the assignment if `deletedAt` is set to a date, restores it if `deletedAt` is `null`.
+    /// Withdraws the assignment when deletedAt is set to a date; restores it when null. | Ritira l’elaborato se deletedAt è una data; lo ripristina se null.
     async fn courses_update_assignment<'course_id, 'assignment_id, 'update_assignment_request>(
         &self,
         course_id: i32,
@@ -133,6 +134,14 @@ pub trait CoursesApi: Send + Sync {
         file: std::path::PathBuf,
     ) -> Result<(), Error<CoursesUploadCourseAssignmentError>>;
 
+    /// GET /v2/courses/{courseId}
+    ///
+    ///
+    async fn courses_v2_get_course<'course_id>(
+        &self,
+        course_id: i32,
+    ) -> Result<models::CoursesV2GetCourse200Response, Error<CoursesV2GetCourseError>>;
+
     /// GET /v2/courses
     ///
     ///
@@ -153,60 +162,6 @@ impl CoursesApiClient {
 
 #[async_trait]
 impl CoursesApi for CoursesApiClient {
-    async fn courses_get_course<'course_id>(
-        &self,
-        course_id: i32,
-    ) -> Result<models::CoursesGetCourse200Response, Error<CoursesGetCourseError>> {
-        let local_var_configuration = &self.configuration;
-
-        let local_var_client = &local_var_configuration.client;
-
-        let local_var_uri_str = format!(
-            "{}/courses/{courseId}",
-            local_var_configuration.base_path,
-            courseId = course_id
-        );
-        let mut local_var_req_builder =
-            local_var_client.request(reqwest::Method::GET, local_var_uri_str.as_str());
-
-        if let Some(ref local_var_user_agent) = local_var_configuration.user_agent {
-            local_var_req_builder = local_var_req_builder
-                .header(reqwest::header::USER_AGENT, local_var_user_agent.clone());
-        }
-        if let Some(ref local_var_token) = local_var_configuration.bearer_access_token {
-            local_var_req_builder = local_var_req_builder.bearer_auth(local_var_token.to_owned());
-        };
-
-        let local_var_req = local_var_req_builder.build()?;
-        let local_var_resp = local_var_client.execute(local_var_req).await?;
-
-        let local_var_status = local_var_resp.status();
-        let local_var_content_type = local_var_resp
-            .headers()
-            .get("content-type")
-            .and_then(|v| v.to_str().ok())
-            .unwrap_or("application/octet-stream");
-        let local_var_content_type = super::ContentType::from(local_var_content_type);
-        let local_var_content = local_var_resp.text().await?;
-
-        if !local_var_status.is_client_error() && !local_var_status.is_server_error() {
-            match local_var_content_type {
-                ContentType::Json => serde_path_to_error::deserialize(&mut serde_json::Deserializer::from_str(&local_var_content)).map_err(Error::from),
-                ContentType::Text => return Err(Error::from(serde_json::Error::custom("Received `text/plain` content type response that cannot be converted to `models::CoursesGetCourse200Response`"))),
-                ContentType::Unsupported(local_var_unknown_type) => return Err(Error::from(serde_json::Error::custom(format!("Received `{local_var_unknown_type}` content type response that cannot be converted to `models::CoursesGetCourse200Response`")))),
-            }
-        } else {
-            let local_var_entity: Option<CoursesGetCourseError> =
-                serde_json::from_str(&local_var_content).ok();
-            let local_var_error = ResponseContent {
-                status: local_var_status,
-                content: local_var_content,
-                entity: local_var_entity,
-            };
-            Err(Error::ResponseError(local_var_error))
-        }
-    }
-
     async fn courses_get_course_assignments<'course_id>(
         &self,
         course_id: i32,
@@ -645,7 +600,54 @@ impl CoursesApi for CoursesApiClient {
         }
     }
 
-    /// Withdraws the assignment if `deletedAt` is set to a date, restores it if `deletedAt` is `null`.
+    /// The student asks the teacher to remove their assignment. | Lo studente richiede al docente la rimozione del proprio elaborato.
+    async fn courses_request_assignment_removal<'course_id, 'assignment_id>(
+        &self,
+        course_id: i32,
+        assignment_id: i32,
+    ) -> Result<(), Error<CoursesRequestAssignmentRemovalError>> {
+        let local_var_configuration = &self.configuration;
+
+        let local_var_client = &local_var_configuration.client;
+
+        let local_var_uri_str = format!(
+            "{}/courses/{courseId}/assignments/{assignmentId}/removal-request",
+            local_var_configuration.base_path,
+            courseId = course_id,
+            assignmentId = assignment_id
+        );
+        let mut local_var_req_builder =
+            local_var_client.request(reqwest::Method::POST, local_var_uri_str.as_str());
+
+        if let Some(ref local_var_user_agent) = local_var_configuration.user_agent {
+            local_var_req_builder = local_var_req_builder
+                .header(reqwest::header::USER_AGENT, local_var_user_agent.clone());
+        }
+        if let Some(ref local_var_token) = local_var_configuration.bearer_access_token {
+            local_var_req_builder = local_var_req_builder.bearer_auth(local_var_token.to_owned());
+        };
+
+        let local_var_req = local_var_req_builder.build()?;
+        let local_var_resp = local_var_client.execute(local_var_req).await?;
+
+        let local_var_status = local_var_resp.status();
+        let local_var_content = local_var_resp.text().await?;
+
+        if !local_var_status.is_client_error() && !local_var_status.is_server_error() {
+            Ok(())
+        } else {
+            let local_var_entity: Option<CoursesRequestAssignmentRemovalError> =
+                serde_json::from_str(&local_var_content).ok();
+            let local_var_error = ResponseContent {
+                status: local_var_status,
+                content: local_var_content,
+                entity: local_var_entity,
+            };
+            Err(Error::ResponseError(local_var_error))
+        }
+    }
+
+    /// Withdraws the assignment when deletedAt is set to a date; restores it when null. | Ritira l’elaborato se deletedAt è una data; lo ripristina se null.
     async fn courses_update_assignment<'course_id, 'assignment_id, 'update_assignment_request>(
         &self,
         course_id: i32,
@@ -799,6 +801,60 @@ impl CoursesApi for CoursesApiClient {
         }
     }
 
+    async fn courses_v2_get_course<'course_id>(
+        &self,
+        course_id: i32,
+    ) -> Result<models::CoursesV2GetCourse200Response, Error<CoursesV2GetCourseError>> {
+        let local_var_configuration = &self.configuration;
+
+        let local_var_client = &local_var_configuration.client;
+
+        let local_var_uri_str = format!(
+            "{}/v2/courses/{courseId}",
+            local_var_configuration.base_path,
+            courseId = course_id
+        );
+        let mut local_var_req_builder =
+            local_var_client.request(reqwest::Method::GET, local_var_uri_str.as_str());
+
+        if let Some(ref local_var_user_agent) = local_var_configuration.user_agent {
+            local_var_req_builder = local_var_req_builder
+                .header(reqwest::header::USER_AGENT, local_var_user_agent.clone());
+        }
+        if let Some(ref local_var_token) = local_var_configuration.bearer_access_token {
+            local_var_req_builder = local_var_req_builder.bearer_auth(local_var_token.to_owned());
+        };
+
+        let local_var_req = local_var_req_builder.build()?;
+        let local_var_resp = local_var_client.execute(local_var_req).await?;
+
+        let local_var_status = local_var_resp.status();
+        let local_var_content_type = local_var_resp
+            .headers()
+            .get("content-type")
+            .and_then(|v| v.to_str().ok())
+            .unwrap_or("application/octet-stream");
+        let local_var_content_type = super::ContentType::from(local_var_content_type);
+        let local_var_content = local_var_resp.text().await?;
+
+        if !local_var_status.is_client_error() && !local_var_status.is_server_error() {
+            match local_var_content_type {
+                ContentType::Json => serde_path_to_error::deserialize(&mut serde_json::Deserializer::from_str(&local_var_content)).map_err(Error::from),
+                ContentType::Text => return Err(Error::from(serde_json::Error::custom("Received `text/plain` content type response that cannot be converted to `models::CoursesV2GetCourse200Response`"))),
+                ContentType::Unsupported(local_var_unknown_type) => return Err(Error::from(serde_json::Error::custom(format!("Received `{local_var_unknown_type}` content type response that cannot be converted to `models::CoursesV2GetCourse200Response`")))),
+            }
+        } else {
+            let local_var_entity: Option<CoursesV2GetCourseError> =
+                serde_json::from_str(&local_var_content).ok();
+            let local_var_error = ResponseContent {
+                status: local_var_status,
+                content: local_var_content,
+                entity: local_var_entity,
+            };
+            Err(Error::ResponseError(local_var_error))
+        }
+    }
+
     async fn courses_v2_get_courses(
         &self,
     ) -> Result<models::CoursesV2GetCourses200Response, Error<CoursesV2GetCoursesError>> {
@@ -847,15 +903,6 @@ impl CoursesApi for CoursesApiClient {
             Err(Error::ResponseError(local_var_error))
         }
     }
-}
-
-/// struct for typed errors of method [`CoursesApi::courses_get_course`]
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(untagged)]
-pub enum CoursesGetCourseError {
-    Status400(models::ErrorResponse),
-    Status500(models::ErrorResponse),
-    UnknownValue(serde_json::Value),
 }
 
 /// struct for typed errors of method [`CoursesApi::courses_get_course_assignments`]
@@ -931,6 +978,15 @@ pub enum CoursesGetNextLectureError {
     UnknownValue(serde_json::Value),
 }
 
+/// struct for typed errors of method [`CoursesApi::courses_request_assignment_removal`]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum CoursesRequestAssignmentRemovalError {
+    Status400(models::ErrorResponse),
+    Status500(models::ErrorResponse),
+    UnknownValue(serde_json::Value),
+}
+
 /// struct for typed errors of method [`CoursesApi::courses_update_assignment`]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
@@ -953,6 +1009,15 @@ pub enum CoursesUpdateCoursePreferencesError {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum CoursesUploadCourseAssignmentError {
+    Status400(models::ErrorResponse),
+    Status500(models::ErrorResponse),
+    UnknownValue(serde_json::Value),
+}
+
+/// struct for typed errors of method [`CoursesApi::courses_v2_get_course`]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum CoursesV2GetCourseError {
     Status400(models::ErrorResponse),
     Status500(models::ErrorResponse),
     UnknownValue(serde_json::Value),

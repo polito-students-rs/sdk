@@ -123,6 +123,15 @@ pub fn schema_example<T: DeserializeOwned>(name: &str) -> T {
     parse(&format!("example of {name}"), example)
 }
 
+/// `example` of the property `property` of schema `name`.
+pub fn property_example<T: DeserializeOwned>(name: &str, property: &str) -> T {
+    let example = schema(name)
+        .pointer(&format!("/properties/{property}/example"))
+        .unwrap_or_else(|| panic!("property {name}.{property} has no example"))
+        .clone();
+    parse(&format!("example of {name}.{property}"), example)
+}
+
 pub fn property_examples<T: DeserializeOwned>(name: &str) -> T {
     let properties = schema(name)
         .get("properties")
