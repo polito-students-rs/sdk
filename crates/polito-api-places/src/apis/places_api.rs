@@ -30,6 +30,22 @@ pub trait PlacesApi: Send + Sync {
         department_type: Option<&'department_type str>,
     ) -> Result<models::DepartmentsGetDepartments200Response, Error<DepartmentsGetDepartmentsError>>;
 
+    /// GET /directions/{startPlaceId}/to/{endPlaceId}
+    ///
+    ///
+    async fn directions_get_directions<
+        'start_place_id,
+        'end_place_id,
+        'avoid_stairs,
+        'use_private,
+    >(
+        &self,
+        start_place_id: &'start_place_id str,
+        end_place_id: &'end_place_id str,
+        avoid_stairs: Option<bool>,
+        use_private: Option<bool>,
+    ) -> Result<models::DirectionsGetDirections200Response, Error<DirectionsGetDirectionsError>>;
+
     /// GET /v2/place-categories
     ///
     ///
@@ -168,6 +184,78 @@ impl PlacesApi for PlacesApiClient {
             }
         } else {
             let local_var_entity: Option<DepartmentsGetDepartmentsError> =
+                serde_json::from_str(&local_var_content).ok();
+            let local_var_error = ResponseContent {
+                status: local_var_status,
+                content: local_var_content,
+                entity: local_var_entity,
+            };
+            Err(Error::ResponseError(local_var_error))
+        }
+    }
+
+    async fn directions_get_directions<
+        'start_place_id,
+        'end_place_id,
+        'avoid_stairs,
+        'use_private,
+    >(
+        &self,
+        start_place_id: &'start_place_id str,
+        end_place_id: &'end_place_id str,
+        avoid_stairs: Option<bool>,
+        use_private: Option<bool>,
+    ) -> Result<models::DirectionsGetDirections200Response, Error<DirectionsGetDirectionsError>>
+    {
+        let local_var_configuration = &self.configuration;
+
+        let local_var_client = &local_var_configuration.client;
+
+        let local_var_uri_str = format!(
+            "{}/directions/{startPlaceId}/to/{endPlaceId}",
+            local_var_configuration.base_path,
+            startPlaceId = crate::apis::urlencode(start_place_id),
+            endPlaceId = crate::apis::urlencode(end_place_id)
+        );
+        let mut local_var_req_builder =
+            local_var_client.request(reqwest::Method::GET, local_var_uri_str.as_str());
+
+        if let Some(ref param_value) = avoid_stairs {
+            local_var_req_builder =
+                local_var_req_builder.query(&[("avoidStairs", &param_value.to_string())]);
+        }
+        if let Some(ref param_value) = use_private {
+            local_var_req_builder =
+                local_var_req_builder.query(&[("usePrivate", &param_value.to_string())]);
+        }
+        if let Some(ref local_var_user_agent) = local_var_configuration.user_agent {
+            local_var_req_builder = local_var_req_builder
+                .header(reqwest::header::USER_AGENT, local_var_user_agent.clone());
+        }
+        if let Some(ref local_var_token) = local_var_configuration.bearer_access_token {
+            local_var_req_builder = local_var_req_builder.bearer_auth(local_var_token.to_owned());
+        };
+
+        let local_var_req = local_var_req_builder.build()?;
+        let local_var_resp = local_var_client.execute(local_var_req).await?;
+
+        let local_var_status = local_var_resp.status();
+        let local_var_content_type = local_var_resp
+            .headers()
+            .get("content-type")
+            .and_then(|v| v.to_str().ok())
+            .unwrap_or("application/octet-stream");
+        let local_var_content_type = super::ContentType::from(local_var_content_type);
+        let local_var_content = local_var_resp.text().await?;
+
+        if !local_var_status.is_client_error() && !local_var_status.is_server_error() {
+            match local_var_content_type {
+                ContentType::Json => serde_path_to_error::deserialize(&mut serde_json::Deserializer::from_str(&local_var_content)).map_err(Error::from),
+                ContentType::Text => return Err(Error::from(serde_json::Error::custom("Received `text/plain` content type response that cannot be converted to `models::DirectionsGetDirections200Response`"))),
+                ContentType::Unsupported(local_var_unknown_type) => return Err(Error::from(serde_json::Error::custom(format!("Received `{local_var_unknown_type}` content type response that cannot be converted to `models::DirectionsGetDirections200Response`")))),
+            }
+        } else {
+            let local_var_entity: Option<DirectionsGetDirectionsError> =
                 serde_json::from_str(&local_var_content).ok();
             let local_var_error = ResponseContent {
                 status: local_var_status,
@@ -606,6 +694,16 @@ impl PlacesApi for PlacesApiClient {
 #[serde(untagged)]
 pub enum DepartmentsGetDepartmentsError {
     Status400(models::ErrorResponse),
+    Status500(models::ErrorResponse),
+    UnknownValue(serde_json::Value),
+}
+
+/// struct for typed errors of method [`PlacesApi::directions_get_directions`]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum DirectionsGetDirectionsError {
+    Status400(models::ErrorResponse),
+    Status404(models::ErrorResponse),
     Status500(models::ErrorResponse),
     UnknownValue(serde_json::Value),
 }
