@@ -69,6 +69,12 @@ pub const OPERATIONS: &[Operation] = &[
         method: "GET",
     },
     Operation {
+        operation_id: Some(r#"Directions_getDirections"#),
+        path: r#"/directions/{startPlaceId}/to/{endPlaceId}"#,
+        security: None,
+        method: "GET",
+    },
+    Operation {
         operation_id: Some(r#"PlaceCategories_getPlaceCategories"#),
         path: r#"/v2/place-categories"#,
         security: None,

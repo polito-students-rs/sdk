@@ -33,6 +33,7 @@ All URIs are relative to *https://app.didattica.polito.it/api*
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
 *PlacesApi* | [**departments_get_departments**](docs/PlacesApi.md#departments_get_departments) | **GET** /departments | List departments | Elenca dipartimenti
+*PlacesApi* | [**directions_get_directions**](docs/PlacesApi.md#directions_get_directions) | **GET** /directions/{startPlaceId}/to/{endPlaceId} | Get directions | Ottieni indicazioni
 *PlacesApi* | [**place_categories_get_place_categories**](docs/PlacesApi.md#place_categories_get_place_categories) | **GET** /v2/place-categories | List place categories | Elenca categorie luoghi
 *PlacesApi* | [**places_get_place**](docs/PlacesApi.md#places_get_place) | **GET** /v2/places/{placeId} | Show place | Mostra luogo
 *PlacesApi* | [**places_get_places**](docs/PlacesApi.md#places_get_places) | **GET** /v2/places | Search places | Cerca luoghi
@@ -47,12 +48,19 @@ Class | Method | HTTP request | Description
  - [BuildingOverview](docs/BuildingOverview.md)
  - [Department](docs/Department.md)
  - [DepartmentsGetDepartments200Response](docs/DepartmentsGetDepartments200Response.md)
+ - [DirectionsGetDirections200Response](docs/DirectionsGetDirections200Response.md)
  - [ErrorResponse](docs/ErrorResponse.md)
  - [Floor](docs/Floor.md)
  - [FreeRoom](docs/FreeRoom.md)
+ - [GeoJsonLineString](docs/GeoJsonLineString.md)
+ - [GeoJsonPoint](docs/GeoJsonPoint.md)
  - [GeoJsonPolygon](docs/GeoJsonPolygon.md)
  - [GeoJsonPolygonGeometry](docs/GeoJsonPolygonGeometry.md)
  - [GeoLocation](docs/GeoLocation.md)
+ - [NavigationResponse](docs/NavigationResponse.md)
+ - [NavigationResponseFeature](docs/NavigationResponseFeature.md)
+ - [NavigationResponseFeatureProperties](docs/NavigationResponseFeatureProperties.md)
+ - [NavigationTransition](docs/NavigationTransition.md)
  - [Place](docs/Place.md)
  - [PlaceCategoriesGetPlaceCategories200Response](docs/PlaceCategoriesGetPlaceCategories200Response.md)
  - [PlaceCategory](docs/PlaceCategory.md)
